@@ -11,8 +11,8 @@ export default function Home() {
       <div className="wrap top">
         <section className="banner">
           <div className="banner-text">
-            <h1>로그인·결제는 끝났습니다. <br />내 서비스만 만드세요.</h1>
-            <p>가입, 결제, 매출 화면이 든 Next.js 코드입니다.</p>
+            <h1>첫 줄은 써 뒀습니다. <br />이어서 만들어 보세요.</h1>
+            <p>가입부터 내 화면까지 갖춘 시작 코드입니다.</p>
             <Link href="/kits/nextjs" className="btn fit">키트 살펴보기</Link>
           </div>
           <div className="banner-art"><Mini kind="nextjs" /></div>
@@ -28,13 +28,13 @@ export default function Home() {
       </div></section>
 
       <section className="band" id="demo"><div className="wrap">
-        <div className="head"><h2>Next.js 키트 미리 써 보기</h2><p>로그인부터 결제, 매출 확인까지 눌러 보세요. 함께 보이는 코드가 그 화면을 만듭니다.</p></div>
+        <div className="head"><h2>Next.js 키트 미리 써 보기</h2><p>버튼을 눌러 화면을 넘겨 보세요. 함께 보이는 코드가 그 화면을 만듭니다.</p></div>
         <KitDemo />
         <p className="try"><a className="btn" href={DEMO_URL} target="_blank" rel="noreferrer">실제 키트 체험하기</a><span>새 창에서 키트로 만든 앱이 열립니다.</span></p>
       </div></section>
 
       <section className="band soft"><div className="wrap split">
-        <div className="launch"><img src="/art/rocket.webp" width={592} height={578} alt="" /><div className="head"><h2>네 가지를 통과한 버전만 팝니다</h2><p>하나라도 실패하면 판매 파일을 올릴 수 없습니다. 아래는 첫 버전의 실제 검사 결과입니다.</p></div></div>
+        <div className="launch"><img src="/art/rocket.webp" width={592} height={578} alt="" /><div className="head"><h2>네 가지를 확인한 코드만 드립니다</h2><p>하나라도 실패한 버전은 내보내지 않습니다. 아래는 첫 버전의 실제 검사 결과입니다.</p></div></div>
         <Checks />
       </div></section>
     </>

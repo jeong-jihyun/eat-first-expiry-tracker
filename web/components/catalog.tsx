@@ -14,7 +14,7 @@ export function Catalog({ initial }: { initial: Category | null }) {
     <div>
       <div className="finder">
         <label className="search"><Icon name="search" size={20} /><span className="sr">키트 검색</span>
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="키트 검색 (예: 결제)" /></label>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="키트 검색 (예: 로그인)" /></label>
         <div className="chips" role="group" aria-label="키트 종류">
           <button type="button" className="chip" aria-pressed={!cat} onClick={() => setCat(null)}>전체</button>
           {CATEGORIES.map((c) => <button key={c.id} type="button" className="chip" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.name}</button>)}

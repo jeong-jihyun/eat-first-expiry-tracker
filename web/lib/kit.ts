@@ -56,7 +56,7 @@ export const CATEGORIES: { id: Category; name: string }[] = [
 ];
 export type Product = { id: string; name: string; summary: string; art: string; artW: number; artH: number; state: "만드는 중" | "준비 중"; categories: Category[] };
 export const PRODUCTS: Product[] = [
-  { id: "nextjs", name: "Next.js 시작 키트", summary: "로그인, 결제, 대시보드가 연결된 구독 서비스용 코드", art: "/art/kit-nextjs.webp", artW: 366, artH: 542, state: "만드는 중", categories: ["starter", "web", "saas", "full"] },
+  { id: "nextjs", name: "Next.js 시작 키트", summary: "로그인과 관리 화면을 갖춘 웹 서비스 시작 코드", art: "/art/kit-nextjs.webp", artW: 366, artH: 542, state: "만드는 중", categories: ["starter", "web", "saas", "full"] },
   { id: "react", name: "React 시작 키트", summary: "서버 없이 화면부터 만드는 TypeScript 코드", art: "/art/kit-react.webp", artW: 414, artH: 542, state: "준비 중", categories: ["starter", "web"] },
-  { id: "ai-saas", name: "AI SaaS 템플릿", summary: "AI 기능을 요금제로 파는 서비스용 코드", art: "/art/kit-ai.webp", artW: 468, artH: 538, state: "준비 중", categories: ["saas", "full", "ai"] },
+  { id: "ai-saas", name: "AI SaaS 템플릿", summary: "AI 대화 기능이 있는 서비스 시작 코드", art: "/art/kit-ai.webp", artW: 468, artH: 538, state: "준비 중", categories: ["saas", "full", "ai"] },
 ];

@@ -7,7 +7,7 @@ import { Nav } from "@/components/nav";
 
 export const metadata: Metadata = {
   title: { default: "첫줄키트", template: "%s | 첫줄키트" },
-  description: "로그인, 결제, 대시보드가 이미 연결된 Next.js 앱 시작 코드",
+  description: "회원가입부터 관리 화면까지 갖춘 앱 시작 코드",
   robots: { index: false, follow: false }, // 판매를 시작할 때 푼다
 };
 export const viewport: Viewport = { themeColor: "#FFFFFF", viewportFit: "cover" };
