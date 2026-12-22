@@ -5,7 +5,7 @@ import { SnsButtons } from "./sns-button";
 const GOOD = [
   { icon: "library", title: "구매한 키트 보관", text: "버전과 설치 안내를 한곳에서 봅니다" },
   { icon: "kit", title: "출시 알림", text: "기다리는 키트가 나오면 알려 드립니다" },
-  { icon: "license", title: "저장소 초대", text: "구매하면 GitHub 계정으로 코드를 받습니다" },
+  { icon: "license", title: "바로 내려받기", text: "구매하면 코드와 설치 안내를 받습니다" },
 ];
 export function LoginPanel({ options, next, title }: { options: ProviderId[]; next: string; title: string }) {
   return (

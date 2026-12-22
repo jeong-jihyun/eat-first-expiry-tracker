@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { AlertButton } from "@/components/alert-button";
 import { Checks } from "@/components/checks";
 import { FeatureList } from "@/components/feature-list";
+import { Mini } from "@/components/mini";
 import { LicensePicker } from "@/components/license-picker";
 import { DEMO_URL, PRODUCTS, STACK } from "@/lib/kit";
 
 type Props = { params: Promise<{ id: string }> };
 export const dynamicParams = false;
+export const revalidate = 600; // 새 버전을 판매하면 바로 다시 만든다 (publish)
 export function generateStaticParams() { return PRODUCTS.map((p) => ({ id: p.id })); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -36,7 +38,7 @@ export default async function KitPage({ params }: Props) {
   return (
     <div className="wrap page">
       <div className="kit-hero"><div className="product-text"><span className={`badge ${ready ? "on" : ""}`}>{p.state}</span><h1>{p.name}</h1><p>{p.summary}</p>
-        {ready && <a className="btn fit" href={DEMO_URL} target="_blank" rel="noreferrer">실제 키트 체험하기</a>}</div><img src={p.art} width={p.artW} height={p.artH} alt="" /></div>
+        {ready && <a className="btn fit" href={DEMO_URL} target="_blank" rel="noreferrer">실제 키트 체험하기</a>}</div><span className={`art art-${p.id}`} aria-hidden="true"><Mini kind={p.id} /></span></div>
       {ready ? (
         <div className="kit-cols">
           <div className="kit-main">

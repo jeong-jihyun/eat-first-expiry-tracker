@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </div></header>
       <main id="main">{children}</main>
       <footer className="site-foot"><div className="wrap">
-        <p><b>첫줄키트</b> 준비 중인 서비스입니다. 아직 판매하지 않습니다.</p>
+        <p><b>첫줄키트</b> 준비 중인 서비스입니다. 아직 판매하지 않습니다. <Link href="/support">문의</Link></p>
       </div></footer>
       <Nav place="bottom" />
     </body></html>
