@@ -35,7 +35,7 @@ code { font-family: var(--mono); font-size: 14px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; font-size: 19px; letter-spacing: -.03em; text-decoration: none; }
 img { display: block; max-width: 100%; height: auto; }
 .topnav { display: none; }
-.tabbar { position: fixed; inset: auto 0 0; z-index: 10; height: calc(var(--tab) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(4, 1fr); background: var(--white); border-top: 1px solid var(--line); }
+.tabbar { position: fixed; inset: auto 0 0; z-index: 10; height: calc(var(--tab) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(5, 1fr); background: var(--white); border-top: 1px solid var(--line); }
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; }
 .tabicon { display: grid; place-items: center; width: 52px; height: 30px; border-radius: 15px; }
 .tabbar a[aria-current] { color: var(--ink); font-weight: 700; } .tabbar a[aria-current] .tabicon { background: var(--primary); }
@@ -170,3 +170,14 @@ img { display: block; max-width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
 .checked { margin-top: 10px; } .band.soft .checked { color: var(--ink); }
 .try { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; color: var(--muted); }
+/* 로그인·마이 */
+.login { max-width: 420px; padding: 24px 20px; display: grid; gap: 12px; } .login p { color: var(--muted); margin-bottom: 4px; }
+.sns { background: var(--white); color: var(--ink); border-color: var(--line-strong); } .sns:hover { background: var(--soft); border-color: var(--line-strong); }
+.sns-kakao, .sns-kakao:hover { background: #FEE500; border-color: #FEE500; color: #191600; }
+.notice { background: var(--cool-soft); color: var(--cool-ink); border-radius: var(--r-in); padding: 12px 16px; margin-bottom: 18px; max-width: 420px; }
+.me-cols { display: grid; gap: 40px; } .me-cols section { display: grid; gap: 16px; align-content: start; } .pform { display: grid; gap: 16px; max-width: 420px; } .pfield { display: grid; gap: 6px; } .pfield label { font-weight: 600; }
+.pfield input { height: 52px; width: 100%; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--r-in); background: var(--white); } .pfield input:focus { outline: 3px solid var(--primary); outline-offset: 0; } .pfield input[aria-invalid] { border-color: var(--danger); } .ferr { color: var(--danger); font-size: 14px; }
+.leave summary { min-height: 44px; padding: 10px 0; color: var(--muted); cursor: pointer; } .btn.danger { background: var(--white); color: var(--danger); border-color: var(--danger); } .btn.danger:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger); }
+.alert-box { display: grid; gap: 6px; justify-items: stretch; } .alert-box .hint:empty { display: none; }
+@media (min-width: 720px) { .me-cols { grid-template-columns: 1fr 1fr; gap: 56px; } }
+@media (max-width: 719px) { .tabbar a { font-size: 12px; } .tabicon { width: 46px; } }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AlertButton } from "@/components/alert-button";
 import { Checks } from "@/components/checks";
 import { FeatureList } from "@/components/feature-list";
 import { LicensePicker } from "@/components/license-picker";
@@ -48,7 +49,7 @@ export default async function KitPage({ params }: Props) {
           <LicensePicker />
         </div>
       ) : (
-        <div className="empty"><p><b>아직 구성을 정하는 중입니다.</b></p><p>Next.js 시작 키트를 마친 뒤 기능과 가격을 공개합니다.</p><Link href="/kits/nextjs" className="btn fit">Next.js 키트 보기</Link></div>
+        <div className="empty"><p><b>아직 구성을 정하는 중입니다.</b></p><p>Next.js 시작 키트를 마친 뒤 기능과 가격을 공개합니다.</p><AlertButton kitId={p.id} /><Link href="/kits/nextjs">Next.js 키트 먼저 보기</Link></div>
       )}
     </div>
   );

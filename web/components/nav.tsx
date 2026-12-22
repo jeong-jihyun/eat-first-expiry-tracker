@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/kits", label: "키트", icon: "kit" },
   { href: "/license", label: "라이선스", icon: "license" },
   { href: "/library", label: "내 구매", icon: "library" },
+  { href: "/me", label: "마이", icon: "user" },
 ];
 
 export function Nav({ place }: { place: "top" | "bottom" }) {
