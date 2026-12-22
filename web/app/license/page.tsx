@@ -13,7 +13,7 @@ const FAQ = [
 export default function LicensePage() {
   return (
     <div className="wrap page">
-      <div className="page-head"><h1>라이선스</h1><p>만들 프로젝트가 하나면 개인, 여러 개면 팀을 고르세요. 아래 조건은 초안이며 판매 전에 확정합니다.</p></div>
+      <div className="title-band"><div><h1>라이선스</h1><p>만들 프로젝트가 하나면 개인, 여러 개면 팀을 고르세요. 아래 조건은 초안이며 판매 전에 확정합니다.</p></div></div>
       <div className="lic-table"><table>
         <caption className="sr">개인과 팀 라이선스 비교</caption>
         <thead><tr><td />{LICENSES.map((l) => <th key={l.id} scope="col"><b>{l.name}</b><span>{l.who}</span></th>)}</tr></thead>
