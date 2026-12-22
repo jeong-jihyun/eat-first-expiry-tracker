@@ -12,7 +12,7 @@ export default function Home() {
         <section className="banner">
           <div className="banner-text">
             <h1>로그인과 결제가 <br />연결된 앱 시작 코드</h1>
-            <p>내려받아 키만 넣고, 내 서비스의 첫 줄부터 쓰세요. 서비스를 직접 만드는 개발자를 위한 코드 묶음입니다.</p>
+            <p>내려받아 키만 넣고 내 서비스의 첫 줄부터 쓰세요.</p>
             <Link href="/kits/nextjs" className="btn fit">키트 살펴보기</Link>
           </div>
           <div className="banner-art" aria-hidden="true">
