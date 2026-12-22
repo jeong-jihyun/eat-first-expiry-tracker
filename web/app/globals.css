@@ -252,7 +252,7 @@ img { display: block; max-width: 100%; height: auto; }
 /* 4~7단계: 구매, 내 구매, 문의, 관리 */
 h3 { font-size: 16px; margin: 0; } em { font-style: normal; } ol { margin: 0; padding: 0; }
 .solo-title { font-size: 26px; margin: 4px 0 16px; } .back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; } .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.narrow { max-width: 600px; } .flow { display: grid; gap: 16px; align-content: start; } .stack { display: grid; gap: 12px; } .two { display: grid; gap: 16px; align-items: start; }
+.slim { max-width: 600px; } .flow { display: grid; gap: 16px; align-content: start; } .stack { display: grid; gap: 12px; } .two { display: grid; gap: 16px; align-items: start; }
 .box { display: grid; gap: 14px; align-content: start; background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); } .box h2 { font-size: 19px; }
 .pairs { display: grid; } .pairs div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); } .pairs div:last-child { border: 0; } .pairs dt { color: var(--muted); flex: none; } .pairs dd { font-weight: 600; text-align: right; } .pairs .off { color: var(--muted); font-weight: 400; } .pairs .sum dd { font-size: 20px; font-weight: 800; }
 .mono { font-family: var(--mono); font-size: 13px; font-weight: 400 !important; overflow-wrap: anywhere; word-break: break-all; } .pre { white-space: pre-wrap; }

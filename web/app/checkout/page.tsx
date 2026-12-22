@@ -18,7 +18,7 @@ export default async function Checkout({ searchParams }: { searchParams: Promise
   if (!canBuy(m)) return <div className="wrap page"><div className="empty"><p><b>아직 판매 전입니다.</b></p><p>판매를 시작하면 알려 드리겠습니다.</p><AlertButton kitId="nextjs" /></div></div>;
   const price = (await prices(await db()))[tier], mode = payMode(), l = LICENSES.find((x) => x.id === tier)!;
   return (
-    <div className="wrap page narrow">
+    <div className="wrap page slim">
       <h1 className="solo-title">구매하기</h1>
       {MODE[mode] && <p className="notice">{MODE[mode]}</p>}
       <section className="box"><h2>Next.js 시작 키트</h2>
