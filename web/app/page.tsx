@@ -3,7 +3,7 @@ import { KitDemo } from "@/components/kit-demo";
 import { Checks } from "@/components/checks";
 import { ProductCard } from "@/components/product-card";
 import { Mini } from "@/components/mini";
-import { CATEGORIES, DEMO_URL, PRODUCTS } from "@/lib/kit";
+import { DEMO_URL, PRODUCTS } from "@/lib/kit";
 
 export default function Home() {
   return (
@@ -11,15 +11,17 @@ export default function Home() {
       <div className="wrap top">
         <section className="banner">
           <div className="banner-text">
-            <h1>첫 줄은 써 뒀습니다. <br />이어서 만들어 보세요.</h1>
-            <p>가입부터 내 화면까지 갖춘 시작 코드입니다.</p>
+            <h1>AI로 앱을 만들 때 <br />먼저 까는 기본 코드</h1>
+            <p>로그인은 이미 있습니다. 나머지만 AI에게 시키세요.</p>
             <Link href="/kits/nextjs" className="btn fit">키트 살펴보기</Link>
           </div>
-          <div className="banner-art"><Mini kind="nextjs" /></div>
+          <div className="banner-art"><Mini kind="hero" /></div>
         </section>
-        <nav className="cats" aria-label="키트 종류">
-          {CATEGORIES.map((c) => <Link key={c.id} href={`/kits?c=${c.id}`}><span><img src={`/art/cat-${c.id}.webp`} width={48} height={46} alt="" /></span>{c.name}</Link>)}
-        </nav>
+        <ol className="how" aria-label="쓰는 순서">
+          <li><b>키트를 고릅니다</b><span>만들 앱에 맞는 것으로</span></li>
+          <li><b>내려받아 켭니다</b><span>로그인 화면이 뜹니다</span></li>
+          <li><b>AI에게 시킵니다</b><span>&ldquo;예약 화면 만들어 줘&rdquo;</span></li>
+        </ol>
       </div>
 
       <section className="band plain-band"><div className="wrap">

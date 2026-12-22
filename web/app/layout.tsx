@@ -7,7 +7,7 @@ import { Nav } from "@/components/nav";
 
 export const metadata: Metadata = {
   title: { default: "첫줄키트", template: "%s | 첫줄키트" },
-  description: "회원가입부터 관리 화면까지 갖춘 앱 시작 코드",
+  description: "AI로 앱을 만들 때 먼저 까는 기본 코드. 로그인 같은 기본은 만들어 뒀습니다.",
   robots: { index: false, follow: false }, // 판매를 시작할 때 푼다
 };
 export const viewport: Viewport = { themeColor: "#FFFFFF", viewportFit: "cover" };
