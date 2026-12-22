@@ -2,6 +2,7 @@ import Link from "next/link";
 import { KitDemo } from "@/components/kit-demo";
 import { Checks } from "@/components/checks";
 import { ProductCard } from "@/components/product-card";
+import { Icon } from "@/components/icons";
 import { CATEGORIES, PRODUCTS } from "@/lib/kit";
 
 export default function Home() {
@@ -14,7 +15,11 @@ export default function Home() {
             <p>내려받아 키만 넣고, 내 서비스의 첫 줄부터 쓰세요. 서비스를 직접 만드는 개발자를 위한 코드 묶음입니다.</p>
             <Link href="/kits/nextjs" className="btn fit">키트 살펴보기</Link>
           </div>
-          <img src="/art/hero-laptop.webp" width={690} height={586} alt="" fetchPriority="high" />
+          <div className="banner-art" aria-hidden="true">
+            <img src="/art/hero-laptop.webp" width={690} height={586} alt="" fetchPriority="high" />
+            <div className="float f-cool"><i><Icon name="user" /></i><span><b>로그인</b>연결됨</span></div>
+            <div className="float f-warm"><i><Icon name="card" /></i><span><b>9,900원</b>테스트 결제</span></div>
+          </div>
         </section>
         <nav className="cats" aria-label="키트 종류">
           {CATEGORIES.map((c) => <Link key={c.id} href={`/kits?c=${c.id}`}><span><img src={`/art/cat-${c.id}.webp`} width={48} height={46} alt="" /></span>{c.name}</Link>)}

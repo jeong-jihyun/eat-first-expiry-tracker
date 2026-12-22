@@ -18,6 +18,9 @@ for n, (x0, y0, x1, y1) in BOX.items():
     c = rgb[y0:y1, x0:x1]
     c = cv2.resize(c, None, fx=2, fy=2, interpolation=cv2.INTER_LANCZOS4)
     s = cv2.GaussianBlur(c, (0, 0), 1.6); c = cv2.addWeighted(c, 1.35, s, -.35, 0)
+    if n.startswith("cat-"):  # 아이콘 바탕을 흰색으로 바꿔 어떤 색 칸 위에도 얹을 수 있게 한다
+        bg = np.median(np.vstack([c[:6].reshape(-1, 3), c[-6:].reshape(-1, 3)]), 0)
+        c = np.clip(c / bg * 255 * 1.02, 0, 255).astype(np.uint8)
     cv2.imwrite(f"{OUT}/{n}.webp", c, [cv2.IMWRITE_WEBP_QUALITY, 88])
     print(n, c.shape[1], c.shape[0], "왼쪽 가운데 색", "#%02X%02X%02X" % tuple(int(v) for v in np.median(c[:, :6].reshape(-1, 3), 0)[::-1]))
 
