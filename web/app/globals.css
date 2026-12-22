@@ -235,3 +235,4 @@ img { display: block; max-width: 100%; height: auto; }
 .banner-art { overflow: visible; height: 84px; }
 @media (min-width: 640px) { .banner-text { padding-block: 24px; } .banner-art { height: auto; min-height: 206px; } .products .product { grid-template-rows: 86px 1fr; } .art .mini { top: 14px; } .products .product-text { padding-top: 12px; } }
 @media (min-width: 1000px) { .banner-art { min-height: 290px; } .products .product { grid-template-rows: 160px 1fr; } .art .mini { top: 20px; } }
+@media (max-width: 639px) { .banner-art { height: 108px; padding-top: 14px; } }
