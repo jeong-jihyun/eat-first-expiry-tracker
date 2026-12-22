@@ -248,3 +248,4 @@ img { display: block; max-width: 100%; height: auto; }
 @media (min-width: 1000px) { .mini .mini-ask { font-size: 16px; padding: 10px 16px; } .mini-new i { height: 60px; } }
 .how { list-style: none; padding: 0; margin: 12px 0 0; }
 @media (min-width: 640px) and (max-width: 999px) { .band.plain-band { padding-top: 14px; } .plain-band .head { margin-bottom: 8px; } .products .product { grid-template-rows: 76px 1fr; } }
+.banner p { text-wrap: balance; }
