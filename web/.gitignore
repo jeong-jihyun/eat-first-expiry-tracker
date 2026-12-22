@@ -1,0 +1,8 @@
+node_modules/
+.next/
+layout-check/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel/
