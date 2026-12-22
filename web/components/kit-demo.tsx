@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react";
 // 서버 호출·저장·결제는 하나도 일어나지 않는다.
 type Step = "blank" | "login" | "pay" | "dash";
 const STEPS: { id: Step; label: string; file: string; code: string[] }[] = [
-  { id: "blank", label: "첫 줄", file: "터미널", code: ["npm run dev"] },
-  { id: "login", label: "로그인", file: "app/(auth)/login/page.tsx", code: ["export default function LoginPage() {", "  return (", "    <AuthCard title=\"로그인\">", "      <LoginForm next=\"/checkout\" />", "      <SocialButtons />", "    </AuthCard>", "  );", "}"] },
-  { id: "pay", label: "결제", file: "app/api/payments/confirm/route.ts", code: ["const order = await findOrder(orderId);", "", "if (order.amount !== amount) {", "  return reject(\"AMOUNT_MISMATCH\");", "}", "", "await toss.confirm({ paymentKey,", "  orderId, amount });"] },
-  { id: "dash", label: "대시보드", file: "app/(app)/dashboard/page.tsx", code: ["const user = await requireUser();", "const sales = await monthlySales(user);", "", "return (", "  <Dashboard>", "    <SalesSummary data={sales} />", "    <RecentOrders data={sales} />", "  </Dashboard>", ");"] },
+  { id: "blank", label: "첫 줄", file: "터미널", code: ["npm run demo"] },
+  { id: "login", label: "로그인", file: "app/(auth)/login/page.tsx", code: ["if (await currentUser()) redirect(next);", "", "return (", "  <div className=\"card\">", "    <h1>로그인</h1>", "    <ActionForm action={signIn} />", "    <SocialButtons next={next} />", "  </div>", ");"] },
+  { id: "pay", label: "결제", file: "lib/core/payments.ts", code: ["const order = await store.get(orderId);", "", "if (order.amount !== amount) {", "  throw new PaymentError(", "    \"AMOUNT_MISMATCH\");", "}", "", "await gateway.confirm({ paymentKey,", "  orderId, amount: order.amount });"] },
+  { id: "dash", label: "대시보드", file: "app/(app)/dashboard/page.tsx", code: ["await requireAdmin(\"/dashboard\");", "const orders = await b.listOrders();", "const s = summarize(orders);", "", "return (", "  <dl className=\"stats\">", "    <dt>이번 달 매출</dt>", "    <dd>{won(s.month)}</dd>", "  </dl>", ");"] },
 ];
 const BARS = [32, 48, 40, 66, 52, 74];
 
@@ -74,7 +74,7 @@ export function KitDemo() {
           )}
         </div>
       </div>
-      <p className="demo-note">키트로 만들 앱을 미리 보는 체험 화면입니다. 숫자는 예시이고, 입력이나 결제는 저장되지 않습니다.</p>
+      <p className="demo-note">키트로 만든 앱의 흐름을 줄여 보여 주는 화면입니다. 숫자는 예시이고, 입력이나 결제는 저장되지 않습니다.</p>
     </section>
   );
 }

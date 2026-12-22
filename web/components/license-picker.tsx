@@ -17,7 +17,7 @@ export function LicensePicker() {
       </fieldset>
       <dl className="scr-sum"><div><dt>고른 라이선스</dt><dd>{cur.name}</dd></div><div><dt>가격</dt><dd><b>출시 전에 공개</b></dd></div></dl>
       <button type="button" className="btn" disabled>아직 판매 전입니다</button>
-      <p className="hint">키트를 만들고 있습니다. 네 가지 검사를 모두 통과한 버전만 판매합니다. <Link href="/license">라이선스 비교 보기</Link></p>
+      <p className="hint">첫 버전 코드를 다듬는 중입니다. 가격과 조건을 정한 뒤 판매를 시작합니다. <Link href="/license">라이선스 비교 보기</Link></p>
     </aside>
   );
 }

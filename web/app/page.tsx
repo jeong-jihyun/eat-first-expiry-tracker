@@ -3,7 +3,7 @@ import { KitDemo } from "@/components/kit-demo";
 import { Checks } from "@/components/checks";
 import { ProductCard } from "@/components/product-card";
 import { Icon } from "@/components/icons";
-import { CATEGORIES, PRODUCTS } from "@/lib/kit";
+import { CATEGORIES, DEMO_URL, PRODUCTS } from "@/lib/kit";
 
 export default function Home() {
   return (
@@ -34,10 +34,11 @@ export default function Home() {
       <section className="band" id="demo"><div className="wrap">
         <div className="head"><h2>Next.js 키트 미리 써 보기</h2><p>로그인부터 결제, 매출 확인까지 눌러 보세요. 함께 보이는 코드가 그 화면을 만듭니다.</p></div>
         <KitDemo />
+        <p className="try"><a className="btn" href={DEMO_URL} target="_blank" rel="noreferrer">실제 키트 체험하기</a><span>새 창에서 키트로 만든 앱이 열립니다.</span></p>
       </div></section>
 
       <section className="band soft"><div className="wrap split">
-        <div className="launch"><img src="/art/rocket.webp" width={592} height={578} alt="" /><div className="head"><h2>네 가지를 통과한 버전만 팝니다</h2><p>하나라도 통과하지 못하면 판매 파일을 올릴 수 없습니다. 첫 버전을 만드는 중이라 아직 검사를 돌리지 않았습니다.</p></div></div>
+        <div className="launch"><img src="/art/rocket.webp" width={592} height={578} alt="" /><div className="head"><h2>네 가지를 통과한 버전만 팝니다</h2><p>하나라도 실패하면 판매 파일을 올릴 수 없습니다. 아래는 첫 버전의 실제 검사 결과입니다.</p></div></div>
         <Checks />
       </div></section>
     </>
