@@ -2,7 +2,7 @@ import Link from "next/link";
 import { KitDemo } from "@/components/kit-demo";
 import { Checks } from "@/components/checks";
 import { ProductCard } from "@/components/product-card";
-import { Icon } from "@/components/icons";
+import { Mini } from "@/components/mini";
 import { CATEGORIES, DEMO_URL, PRODUCTS } from "@/lib/kit";
 
 export default function Home() {
@@ -11,15 +11,11 @@ export default function Home() {
       <div className="wrap top">
         <section className="banner">
           <div className="banner-text">
-            <h1>로그인과 결제가 <br />연결된 앱 시작 코드</h1>
-            <p>내려받아 키만 넣고 내 서비스의 첫 줄부터 쓰세요.</p>
+            <h1>로그인·결제는 끝났습니다. <br />내 서비스만 만드세요.</h1>
+            <p>가입, 결제, 매출 화면이 든 Next.js 코드입니다.</p>
             <Link href="/kits/nextjs" className="btn fit">키트 살펴보기</Link>
           </div>
-          <div className="banner-art" aria-hidden="true">
-            <img src="/art/hero-laptop.webp" width={690} height={586} alt="" fetchPriority="high" />
-            <div className="float f-cool"><i><Icon name="user" /></i><span><b>로그인</b>연결됨</span></div>
-            <div className="float f-pay"><i><Icon name="card" /></i><span><b>9,900원</b>테스트 결제</span></div>
-          </div>
+          <div className="banner-art"><Mini kind="nextjs" /></div>
         </section>
         <nav className="cats" aria-label="키트 종류">
           {CATEGORIES.map((c) => <Link key={c.id} href={`/kits?c=${c.id}`}><span><img src={`/art/cat-${c.id}.webp`} width={48} height={46} alt="" /></span>{c.name}</Link>)}

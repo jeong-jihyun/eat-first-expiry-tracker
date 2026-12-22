@@ -58,7 +58,6 @@ img { display: block; max-width: 100%; height: auto; }
 .banner-art img { -webkit-mask-image: linear-gradient(#0000, #000 16%); mask-image: linear-gradient(#0000, #000 16%); }
 .float { position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; background: var(--white); border-radius: 16px; box-shadow: 0 12px 28px rgba(73, 48, 192, .2); font-size: 14px; line-height: 1.35; white-space: nowrap; } .float b { display: block; font-size: 15px; }
 .float i { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; }
-.f-pay { left: 4%; bottom: 7%; } .f-pay i { background: var(--primary); } .f-cool { left: 4%; top: 13%; } .f-cool i { background: var(--cool); }
 .cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 20px; }
 .cats a { display: grid; gap: 6px; justify-items: center; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .cats a > span { width: 100%; display: grid; place-items: center; min-height: 60px; background: #EAE6FC; border-radius: 18px; } .cats a:hover > span { box-shadow: inset 0 0 0 2px var(--primary); } .cats img { width: 44px; mix-blend-mode: multiply; }
@@ -200,17 +199,39 @@ img { display: block; max-width: 100%; height: auto; }
 /* 첫 화면에서 바로 키트가 보이도록 배너와 간격을 줄인다. 배너 높이: 폰 약 210, 폴더블·PC 약 250~300 */
 .top { padding-top: 12px; }
 .banner { grid-template-columns: 1fr 38%; } .banner-text { padding: 20px 0 20px 18px; gap: 10px; } .banner h1 { font-size: 22px; } .banner-text p { font-size: 15px; line-height: 1.5; } .banner .btn { min-height: 46px; padding: 0 18px; }
-.banner-art { width: 100%; height: 100%; min-height: 190px; overflow: hidden; } .banner-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; -webkit-mask-image: linear-gradient(90deg, #0000, #000 22%); mask-image: linear-gradient(90deg, #0000, #000 22%); } .float { display: none; }
+.banner-art { width: 100%; height: 100%; min-height: 190px; overflow: hidden; } .banner-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; -webkit-mask-image: linear-gradient(90deg, #0000, #000 22%); mask-image: linear-gradient(90deg, #0000, #000 22%); }
 .cats { margin-top: 12px; } .cats a > span { min-height: 48px; border-radius: 14px; } .cats img { width: 34px; }
 .band.plain-band { padding-top: 22px; } .plain-band .head { margin-bottom: 12px; } .band { padding: 36px 0; }
 .product { min-height: 172px; } .product-text { gap: 6px; padding: 16px 0 16px 18px; } .kit-hero { min-height: 200px; margin-bottom: 20px; }
 .title-band { padding: 20px; margin-bottom: 18px; } .title-band h1 { font-size: 26px; } .page { padding-top: 16px; }
 .screen { min-height: 300px; } .editor { min-height: 0; }
 @media (min-width: 640px) {
-  .banner { grid-template-columns: 1fr 44%; } .banner-text { padding: 26px 0 26px 30px; gap: 12px; } .banner h1 { font-size: 30px; } .banner-text p { font-size: 16px; } .banner-art { min-height: 212px; } .banner-art img { object-position: 50% 50%; } .float { display: flex; } .f-cool { left: 2%; top: 10%; } .f-pay { left: 2%; bottom: 8%; }
+  .banner { grid-template-columns: 1fr 44%; } .banner-text { padding: 26px 0 26px 30px; gap: 12px; } .banner h1 { font-size: 30px; } .banner-text p { font-size: 16px; } .banner-art { min-height: 212px; } .banner-art img { object-position: 50% 50%; }
   .cats { gap: 12px; } .cats a { grid-template-columns: auto auto; justify-content: center; align-items: center; background: #EAE6FC; border-radius: 14px; min-height: 52px; font-size: 15px; } .cats a:nth-child(even) { background: #D3EAFF; } .cats a > span { min-height: 0; width: auto; background: none !important; box-shadow: none !important; } .cats a:hover { box-shadow: inset 0 0 0 2px var(--primary); } .cats img { width: 28px; }
   .products { grid-template-columns: repeat(3, 1fr); gap: 12px; } .products .product { grid-template-columns: 1fr; grid-template-rows: 100px 1fr; min-height: 0; } .products .product > img { grid-row: 1; height: 100px; object-position: center; -webkit-mask: linear-gradient(#000 80%, #0000); mask: linear-gradient(#000 80%, #0000); } .products .product-text { padding: 6px 16px 18px; align-content: start; } .products .product-text b { font-size: 18px; }
   .products .product-sum { min-height: 4.5em; } .band { padding: 44px 0; } .title-band { padding: 24px 28px; } .title-band h1 { font-size: 30px; } .screen { min-height: 340px; } .kit-hero { min-height: 220px; } .kit-hero > img { height: 220px; } .kit-hero h1 { font-size: 32px; }
 }
 @media (min-width: 1000px) { .banner h1 { font-size: 40px; } .banner-text { padding-left: 48px; } .banner-art { min-height: 290px; } .products .product { grid-template-rows: 170px 1fr; } .products .product > img { height: 170px; } .products .product-sum { min-height: 3em; } .band { padding: 56px 0; } }
 @media (min-width: 640px) { .products .product[href$="nextjs"] > img { object-position: right center; } .banner-text { padding-block: 20px; } }
+
+/* CSS로 그린 키트 창 */
+.mini { display: flex; flex-direction: column; background: var(--white); border-radius: 14px 14px 0 0; box-shadow: 0 14px 34px rgba(41, 25, 120, .28); overflow: hidden; color: var(--ink); } .mini span, .mini small, .mini b { display: block; }
+.mini .mini-bar { display: flex; gap: 5px; padding: 9px 12px; border-bottom: 1px solid var(--line); flex: none; } .mini-bar i { width: 7px; height: 7px; border-radius: 50%; background: #D5CDF3; } .mini-bar i:first-child { background: var(--primary); }
+.mini .mini-body { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; } .mini .mini-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; } .mini-stat { background: var(--art); border-radius: 10px; padding: 8px 10px; } .mini-stat.sky { background: #DCEFFF; } .mini-stat small { font-size: 11px; line-height: 1.4; white-space: nowrap; } .mini-stat b { font-size: 16px; line-height: 1.35; letter-spacing: -.02em; white-space: nowrap; }
+.mini .mini-chart { flex: 1; min-height: 40px; display: flex; align-items: flex-end; gap: 7px; } .mini-chart i { flex: 1; border-radius: 5px 5px 0 0; background: #CFC2FC; } .mini-chart i:last-child { background: linear-gradient(var(--cool), var(--cta) 75%); }
+.mini .mini-split { flex-direction: row; } .mini .mini-side { width: 26%; display: grid; gap: 7px; align-content: start; } .mini-side i { height: 8px; border-radius: 4px; background: #D9E9F8; } .mini-side i:first-child { background: var(--cool); } .mini .mini-tiles { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mini-tiles i { border-radius: 8px; background: #E4F2FF; min-height: 30px; } .mini-tiles i:nth-child(2) { background: var(--art); } .mini-tiles i:nth-child(3) { background: #CFC2FC; }
+.mini .mini-chat { gap: 7px; } .mini-chat .me { align-self: flex-end; background: var(--cta); color: var(--white); font-size: 11px; line-height: 1.4; padding: 4px 10px; border-radius: 10px 10px 2px 10px; white-space: nowrap; } .mini-chat .ai { width: 72%; background: var(--art); border-radius: 10px 10px 10px 2px; padding: 8px 10px; } .mini-chat .ai i { display: block; height: 6px; border-radius: 3px; background: #BDADF8; } .mini-chat .ai i + i { width: 60%; margin-top: 6px; }
+
+/* 배너: 글과 창이 같은 높이 안에 놓이고, 창은 바닥에서 올라온 것처럼 잘린다 */
+.banner { grid-template-columns: 1fr; background: linear-gradient(115deg, #C9E5FF, #E6DEFF 55%, #BBA8FB); } .banner-text { padding: 22px 20px 0; gap: 10px; } .banner h1 { font-size: 23px; line-height: 1.36; } .banner-text p { max-width: none; }
+.banner-art { min-height: 0; height: 104px; padding: 18px 20px 0; display: block; overflow: hidden; } .banner-art .mini { height: 220px; }
+.art { position: relative; overflow: hidden; display: block; } .art .mini { position: absolute; left: 16%; right: -14%; top: 18%; height: 100%; min-height: 150px; } .art .mini-stat b { font-size: 13px; } .art .mini-stat small { font-size: 10px; } .art .mini-bar { padding: 7px 10px; } .art .mini-body { padding: 10px; }
+.product, .product:nth-child(even) { background: var(--white); } .art-nextjs { background: linear-gradient(150deg, #B9A5FF, #7A5CF0); } .art-react { background: linear-gradient(150deg, #C6E5FF, #7DBFF6); } .art-ai-saas { background: linear-gradient(150deg, #DCD2FF, #A48DF8); }
+@media (min-width: 640px) {
+  .banner { grid-template-columns: 1.12fr 1fr; align-items: stretch; } .banner-text { padding: 28px 0 28px 30px; } .banner h1 { font-size: 27px; } .banner-art { height: auto; min-height: 216px; padding: 26px 28px 0 20px; position: relative; } .banner-art .mini { position: absolute; inset: 26px 28px 0 20px; height: auto; }
+  .products .product { grid-template-rows: 112px 1fr; } .product .art { grid-row: 1; } .products .product-text { padding-top: 14px; } .art .mini { left: 14%; right: 14%; top: 20px; }
+}
+@media (min-width: 1000px) { .banner h1 { font-size: 38px; } .banner-text { padding-left: 48px; } .banner-art { min-height: 290px; } .banner-art .mini { inset: 34px 56px 0 40px; } .mini-stat b { font-size: 22px; } .mini-stat small { font-size: 13px; } .products .product { grid-template-rows: 160px 1fr; } .art .mini { left: 18%; right: 18%; } }
+.banner-art { overflow: visible; height: 84px; }
+@media (min-width: 640px) { .banner-text { padding-block: 24px; } .banner-art { height: auto; min-height: 206px; } .products .product { grid-template-rows: 86px 1fr; } .art .mini { top: 14px; } .products .product-text { padding-top: 12px; } }
+@media (min-width: 1000px) { .banner-art { min-height: 290px; } .products .product { grid-template-rows: 160px 1fr; } .art .mini { top: 20px; } }
