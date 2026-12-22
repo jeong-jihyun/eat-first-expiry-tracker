@@ -18,7 +18,7 @@ export default function Home() {
           <div className="banner-art" aria-hidden="true">
             <img src="/art/hero-laptop.webp" width={690} height={586} alt="" fetchPriority="high" />
             <div className="float f-cool"><i><Icon name="user" /></i><span><b>로그인</b>연결됨</span></div>
-            <div className="float f-lime"><i><Icon name="card" /></i><span><b>9,900원</b>테스트 결제</span></div>
+            <div className="float f-pay"><i><Icon name="card" /></i><span><b>9,900원</b>테스트 결제</span></div>
           </div>
         </section>
         <nav className="cats" aria-label="키트 종류">
