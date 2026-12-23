@@ -3,29 +3,39 @@ import { useRef, useState } from "react";
 import { daysLeft, dueLabel, inDays, monthDay, parseTyped } from "@/lib/dates";
 import { COMMON, PLACES, usualPlace } from "@/lib/foods";
 import type { Food } from "@/lib/store";
+import Scan from "./Scan";
 import { Ic, Pic } from "./ui";
 
-export type Input = Pick<Food, "name" | "date" | "place" | "memo">;
+export type Input = Pick<Food, "name" | "date" | "place" | "memo"> & { code?: string };
 const OTHER = "다른 자리";
 
-export default function Form({ old, onSave, onClose }: { old?: Food; onSave: (x: Input) => void; onClose: () => void }) {
+export default function Form({ old, codes, scan, onScan, onSave, onClose }: { old?: Food; codes: Record<string, string>; scan: boolean; onScan: () => void; onSave: (x: Input) => void; onClose: () => void }) {
   const [name, setName] = useState(old?.name ?? ""), [num, setNum] = useState(old?.date.replaceAll("-", "") ?? ""), [memo, setMemo] = useState(old?.memo ?? "");
   // 직접 고르기 전까지는 이름에 맞는 자리를 미리 골라 둔다
   const [picked, setPicked] = useState<string | null>(old ? (PLACES.includes(old.place) ? old.place : OTHER) : null), [custom, setCustom] = useState(old && !PLACES.includes(old.place) ? old.place : "");
-  const [msg, setMsg] = useState(""), nameRef = useRef<HTMLInputElement>(null), numRef = useRef<HTMLInputElement>(null);
+  const [code, setCode] = useState(""), [tip, setTip] = useState(""), [msg, setMsg] = useState(""), nameRef = useRef<HTMLInputElement>(null), numRef = useRef<HTMLInputElement>(null);
   const usual = usualPlace(name.trim()), place = picked ?? usual ?? "냉장";
   const digits = num.replace(/\D/g, ""), date = parseTyped(num), wrong = !date && [4, 6, 8].includes(digits.length);
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) { setMsg("이름을 적거나 골라 주세요."); return nameRef.current?.focus(); }
     if (!date) { setMsg(wrong ? "없는 날짜예요. 다시 확인해 주세요." : "날짜를 적어 주세요. 예: 1228"); return numRef.current?.focus(); }
-    onSave({ name: name.trim(), date, place: place === OTHER ? custom.trim() || OTHER : place, memo: memo.trim() });
+    onSave({ name: name.trim(), date, place: place === OTHER ? custom.trim() || OTHER : place, memo: memo.trim(), ...(code ? { code } : {}) });
+  };
+  const found = async (c: string) => {
+    onClose(); setCode(c); setMsg("");
+    if (codes[c]) { setName(codes[c]); setTip("전에 적은 이름을 넣었어요."); return; }
+    setTip("이름을 찾는 중"); let n: string | null = null;
+    try { n = (await (await fetch(`/api/barcode?code=${c}`)).json()).name; } catch {}
+    if (n) { setName((x) => x || n!); setTip("찾은 이름이에요. 알아보기 쉽게 고쳐도 됩니다."); } else { setTip("처음 보는 바코드예요. 이름을 적어 두면 다음부터 저절로 채워요."); nameRef.current?.focus(); }
   };
   return (<>
     <header><div className="nar bar"><h1>{old ? "고치기" : "음식 넣기"}</h1><button onClick={onClose} aria-label="닫기"><Ic n="close" /></button></div></header>
     <form className="nar" onSubmit={save}>
       <div className="sec"><div id="pv"><Pic name={name || "그밖"} /></div>
+        {!old && <button type="button" className="soft bar1" onClick={onScan}><Ic n="code" />바코드로 이름 넣기</button>}
         <input ref={nameRef} className="fld" value={name} maxLength={40} onChange={(e) => { setName(e.target.value); setMsg(""); }} aria-label="이름" placeholder="이름 (예: 두부)" autoComplete="off" enterKeyHint="next" />
+        {tip && <p className="sub" role="status">{tip}</p>}
         {!old && <div className="chips">{COMMON.map((k) => <button type="button" key={k} aria-pressed={name === k} onClick={() => { setName(k); setMsg(""); numRef.current?.focus(); }}>{k}</button>)}</div>}
       </div>
       <div className="sec"><h2><label htmlFor="num">포장 날짜</label></h2>
@@ -40,5 +50,6 @@ export default function Form({ old, onSave, onClose }: { old?: Food; onSave: (x:
       <div className="sec"><h2><label htmlFor="memo">메모</label></h2><input className="fld" id="memo" value={memo} maxLength={80} onChange={(e) => setMemo(e.target.value)} placeholder="안 써도 됩니다" autoComplete="off" /></div>
       <div id="act"><p className="late" role="alert">{msg}</p><button className="go">{old ? "고친 대로 저장" : "넣기"}</button></div>
     </form>
+    {scan && <Scan onCode={found} onClose={onClose} />}
   </>);
 }

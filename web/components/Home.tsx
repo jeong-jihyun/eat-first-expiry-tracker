@@ -8,7 +8,7 @@ import { Ic, Pic } from "./ui";
 
 const day = (s: string) => { const [, m, d] = s.split("-").map(Number); return `${m}월 ${d}일`; };
 
-export default function Home({ box, onOpen, onList, onAdd, onAlarm, onSample }: { box: Box; onOpen: (id: number) => void; onList: (tab?: string) => void; onAdd: () => void; onAlarm: () => void; onSample: () => void }) {
+export default function Home({ box, shared, onOpen, onList, onAdd, onAlarm, onSample }: { box: Box; shared: boolean; onOpen: (id: number) => void; onList: (tab?: string) => void; onAdd: () => void; onAlarm: () => void; onSample: () => void }) {
   const [news, setNews] = useState<News[] | null>(null), [quiet, setQuiet] = useState(false);
   useEffect(() => { state().then((s) => setQuiet(s === "off" || s === "ios")).catch(() => {}); }, []);
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function Home({ box, onOpen, onList, onAdd, onAlarm, onSample }: 
         </div>
         {box.foods.length
           ? <div className="hgos"><button className="hgo" onClick={() => onList()}>냉장고 <span>{box.foods.length}개</span></button><button className="hgo line" onClick={onAdd}>넣기</button></div>
-          : <div className="hgos"><button className="hgo" onClick={onAdd}>첫 음식 넣기</button><button className="hgo line" onClick={onSample}>예시로 보기</button></div>}
+          : <div className={shared ? "" : "hgos"}><button className="hgo" onClick={onAdd}>첫 음식 넣기</button>{!shared && <button className="hgo line" onClick={onSample}>예시로 보기</button>}</div>}
       </section>
       <div className="below">
         {past > 0 && <button className="warn" onClick={() => onList()}><i>!</i><span>날짜가 지난 음식이 {past}개 있어요</span><Ic n="next" className="ch" /></button>}

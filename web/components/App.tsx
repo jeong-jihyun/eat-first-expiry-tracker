@@ -2,7 +2,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { iso, monthDay, today } from "@/lib/dates";
 import { mirror, sync } from "@/lib/push-client";
+import { canon, newId, readTicket, stamp, type Ticket } from "@/lib/share-rules";
+import { Ended, exchange, keep, load as loadShare, type Share } from "@/lib/share-client";
 import { empty, KEY, read, sample, type Box, type Food } from "@/lib/store";
+import { Invite } from "./Family";
 import Form, { type Input } from "./Form";
 import Home from "./Home";
 import List from "./List";
@@ -12,12 +15,14 @@ import Sheet from "./Sheet";
 import { Ic } from "./ui";
 
 type View = "home" | "list" | "add" | "log" | "set";
-type Place = { view: View; edit?: number; open?: number };
+type Place = { view: View; edit?: number; open?: number; scan?: boolean };
 const MENU = [["home", "home", "홈"], ["list", "fridge", "냉장고"], ["log", "log", "기록"], ["set", "set", "설정"]] as const;
 
 export default function App() {
   const [box, put] = useState<Box | null>(null), [at, setAt] = useState<Place>({ view: "home" }), [tab, setTab] = useState("전체");
   const [toast, setToast] = useState<{ text: string; undo?: number } | null>(null), [trouble, setTrouble] = useState(""), timer = useRef(0), [, tick] = useState(0);
+  const [share, putShare] = useState<Share | null>(null), [shareState, setShareState] = useState(""), [ticket, setTicket] = useState<Ticket | null>(null), boxNow = useRef<Box | null>(null), shareNow = useRef<Share | null>(null), busy = useRef(false), again = useRef(false);
+  boxNow.current = box;
 
   useEffect(() => {
     const load = () => {
@@ -33,11 +38,14 @@ export default function App() {
     const wake = () => { if (!document.hidden) tick((n) => n + 1); }; // 자정이 지난 뒤 다시 켜면 남은 날을 새로 센다
     // 알림을 눌러 들어오면 냉장고부터 보여 준다
     const start: Place = new URLSearchParams(location.search).get("go") === "list" ? { view: "list" } : { view: "home" };
-    history.replaceState({ eat: start }, "", "/"); setAt(start);
-    const tapped = (e: MessageEvent) => { if (e.data === "list") { history.pushState({ eat: { view: "list" } }, ""); setAt({ view: "list" }); setTab("전체"); } };
+    const mine = loadShare(); shareNow.current = mine; putShare(mine);
+    const invited = () => { const t = readTicket(location.hash); if (!t) return; history.replaceState(history.state, "", "/"); if (t.room === shareNow.current?.room) say("이미 함께 쓰고 있는 냉장고예요"); else setTicket(t); };
+    invited(); addEventListener("hashchange", invited);
+    history.replaceState({ ...history.state, eat: start }, "", "/"); setAt(start);
+    const tapped = (e: MessageEvent) => { if (e.data === "list") { history.pushState({ ...history.state, eat: { view: "list" } }, ""); setAt({ view: "list" }); setTab("전체"); } };
     navigator.serviceWorker?.addEventListener("message", tapped);
     addEventListener("storage", other); addEventListener("popstate", back); document.addEventListener("visibilitychange", wake);
-    return () => { navigator.serviceWorker?.removeEventListener("message", tapped); removeEventListener("storage", other); removeEventListener("popstate", back); document.removeEventListener("visibilitychange", wake); };
+    return () => { removeEventListener("hashchange", invited); navigator.serviceWorker?.removeEventListener("message", tapped); removeEventListener("storage", other); removeEventListener("popstate", back); document.removeEventListener("visibilitychange", wake); };
   }, []);
 
   // 음식이 바뀌면 알림도 맞춘다. 잠깐 모았다가 보내고, 화면을 닫을 때는 바로 보낸다
@@ -49,11 +57,39 @@ export default function App() {
     return () => { clearTimeout(t); document.removeEventListener("visibilitychange", hide); };
   }, [box]);
 
+  // 가족 냉장고와 맞추기: 바뀌면 곧바로, 보고 있는 동안에는 25초마다
+  const meet = useCallback(async () => {
+    if (!shareNow.current || !boxNow.current) return;
+    if (busy.current) { again.current = true; return; }
+    busy.current = true; const room = shareNow.current.room;
+    try {
+      const s = await exchange(shareNow.current, () => boxNow.current!, (b) => { if (shareNow.current?.room === room && canon(stamp(b, {}, 1)) !== canon(stamp(boxNow.current!, {}, 1))) save(b); });
+      if (shareNow.current?.room === room) { shareNow.current = s; keep(s); setShareState(`${new Date().toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })}에 맞췄어요. 가족이 바꾸면 저절로 바뀝니다.`); }
+    } catch (e) {
+      if (shareNow.current?.room !== room) {}
+      else if (e instanceof Ended) { adopt(null); say("가족이 함께 쓰기를 끝냈어요. 목록은 이 폰에 남아 있어요"); }
+      else setShareState("지금은 맞추지 못했어요. 인터넷이 되면 저절로 맞춥니다.");
+    }
+    busy.current = false; if (again.current) { again.current = false; meet(); }
+  }, []);
+  const adopt = (s: Share | null, b?: Box) => { shareNow.current = s; keep(s); putShare(s); setShareState(""); if (b) save(b); };
+  useEffect(() => {
+    if (!share) return;
+    const see = () => { if (!document.hidden) meet(); }, t = window.setInterval(see, 25000);
+    see(); document.addEventListener("visibilitychange", see); addEventListener("online", see);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", see); removeEventListener("online", see); };
+  }, [share, meet]);
+  useEffect(() => {
+    const s = shareNow.current; if (!box || !s) return;
+    shareNow.current = { ...s, recs: stamp(box, s.recs) }; keep(shareNow.current); // 바꾼 때를 바로 적어 둔다
+    const t = window.setTimeout(meet, 700); return () => clearTimeout(t);
+  }, [box, meet]);
+
   const save = (b: Box) => {
-    put(b);
+    boxNow.current = b; put(b);
     try { localStorage.setItem(KEY, JSON.stringify(b)); setTrouble(""); void navigator.storage?.persist?.().catch(() => {}); } catch { setTrouble("폰에 저장하지 못했어요. 저장 공간을 확인해 주세요."); }
   };
-  const go = (p: Place, replace = false) => { history[replace ? "replaceState" : "pushState"]({ eat: p }, ""); setAt(p); setToast(null); if (p.view !== at.view) scrollTo(0, 0); };
+  const go = (p: Place, replace = false) => { history[replace ? "replaceState" : "pushState"]({ ...history.state, eat: p }, "") /* Next 가 넣어 둔 표시를 지우면 뒤로 갈 때 앱이 새로 열린다 */; setAt(p); setToast(null); if (p.view !== at.view) scrollTo(0, 0); };
   const say = useCallback((text: string, undo?: number) => { clearTimeout(timer.current); setToast({ text, undo }); timer.current = window.setTimeout(() => setToast(null), 5000); }, []);
 
   if (!box) return <main className="blank" aria-busy="true" />;
@@ -64,7 +100,8 @@ export default function App() {
     const { result, on, ...f } = d; save({ ...box, foods: [...box.foods, f], done: box.done.filter((x) => x.id !== id) }); say(`${f.name}, 냉장고로 되돌렸어요`);
   };
   const store = (x: Input) => {
-    save(old ? { ...box, foods: box.foods.map((f) => (f.id === old.id ? { ...f, ...x } : f)) } : { ...box, next: box.next + 1, foods: [...box.foods, { id: box.next, ...x, opened: null, within: null }] });
+    const { code, ...food } = x;
+    save(old ? { ...box, foods: box.foods.map((f) => (f.id === old.id ? { ...f, ...food } : f)) } : { ...box, foods: [...box.foods, { id: newId(), ...food, opened: null, within: null }], codes: code ? { ...box.codes, [code]: food.name } : box.codes });
     setTab("전체"); go({ view: "list" }, true); say(`${x.name}, ${monthDay(x.date)}까지로 ${old ? "고쳤어요" : "넣었어요"}`);
   };
   const finish = (f: Food, result: "eat" | "toss") => {
@@ -75,15 +112,16 @@ export default function App() {
   return (<>
     <main className={at.view === "add" ? "" : "tabbed"}>
       {trouble && <p className="trouble" role="alert">{trouble}</p>}
-      {at.view === "home" && <Home box={box} onOpen={open} onAdd={add} onSample={() => { save(sample()); say("예시 음식을 넣었어요. 설정에서 지울 수 있어요"); }} onAlarm={() => go({ view: "set" })} onList={() => { setTab("전체"); go({ view: "list" }); }} />}
+      {at.view === "home" && <Home box={box} shared={!!share} onOpen={open} onAdd={add} onSample={() => { save(sample()); say("예시 음식을 넣었어요. 설정에서 지울 수 있어요"); }} onAlarm={() => go({ view: "set" })} onList={() => { setTab("전체"); go({ view: "list" }); }} />}
       {at.view === "list" && <List box={box} tab={tab} setTab={setTab} onOpen={open} />}
-      {at.view === "add" && <Form key={at.edit ?? "new"} old={old} onSave={store} onClose={() => history.back()} />}
+      {at.view === "add" && <Form key={at.edit ?? "new"} old={old} codes={box.codes} scan={!!at.scan} onScan={() => go({ ...at, scan: true })} onSave={store} onClose={() => history.back()} />}
       {at.view === "log" && <Log box={box} onUndo={undo} />}
-      {at.view === "set" && <Settings box={box} setBox={save} say={say} />}
+      {at.view === "set" && <Settings box={box} setBox={save} say={say} share={share} shareState={shareState} setShare={adopt} onTicket={setTicket} />}
     </main>
     {at.view === "list" && <button id="plus" onClick={add}><Ic n="plus" />넣기</button>}
     {at.view !== "add" && <nav aria-label="메뉴">{MENU.map(([v, i, t]) => <button key={v} aria-current={at.view === v ? "page" : undefined} onClick={() => { if (at.view !== v) go({ view: v }); else scrollTo(0, 0); }}><Ic n={i} />{t}</button>)}</nav>}
     {opened && <Sheet key={opened.id} f={opened} onClose={() => history.back()} onChange={(f) => save({ ...box, foods: box.foods.map((x) => (x.id === f.id ? f : x)) })} onDone={(r) => finish(opened, r)} onEdit={() => go({ view: "add", edit: opened.id }, true)} />}
+    {ticket && <Invite ticket={ticket} box={box} now={share} setShare={adopt} onClose={() => setTicket(null)} say={say} />}
     {toast && <div id="toast" role="status"><span>{toast.text}</span>{toast.undo && <button onClick={() => undo(toast.undo!)}>되돌리기</button>}</div>}
   </>);
 }

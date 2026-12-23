@@ -7,6 +7,22 @@ const readBox = () => new Promise((ok) => {
   r.onerror = () => ok(null);
   r.onsuccess = () => { try { const g = r.result.transaction("box").objectStore("box").get("now"); g.onsuccess = () => { ok(g.result ?? null); r.result.close(); }; g.onerror = () => ok(null); } catch { ok(null); } };
 });
+const readShare = () => new Promise((ok) => {
+  const r = indexedDB.open("eat-first", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("box"); r.onerror = () => ok(null);
+  r.onsuccess = () => { try { const g = r.result.transaction("box").objectStore("box").get("share"); g.onsuccess = () => { ok(g.result ?? null); r.result.close(); }; g.onerror = () => ok(null); } catch { ok(null); } };
+});
+/** 함께 쓰는 중이면 가족이 바꾼 목록을 받아서 본다. 못 받으면 폰에 있는 것으로 적는다 */
+async function withFamily(box) {
+  const s = await readShare(); if (!s || !box) return box;
+  try {
+    const r = await fetch("/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "get", room: s.room }), signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return box;
+    const raw = (x) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)), u = raw((await r.json()).data);
+    const key = await crypto.subtle.importKey("raw", raw(s.key), "AES-GCM", false, ["decrypt"]), p = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12));
+    return { ...box, foods: JSON.parse(new TextDecoder().decode(p)).filter((x) => x.s === "in") };
+  } catch { return box; }
+}
 function left(f) {
   let due = toDate(f.date);
   if (f.opened && f.within) { const o = toDate(f.opened); o.setDate(o.getDate() + f.within); if (o < due) due = o; }
@@ -24,7 +40,7 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => e.waitUntil((async () => {
   let kind = "daily"; try { kind = e.data.json().kind; } catch {}
-  let [title, body] = words(await readBox());
+  let [title, body] = words(await withFamily(await readBox()));
   if (kind === "test") { body = `시험 알림이에요. 실제로는 이렇게 옵니다.\n${title}`; title = "알림이 잘 와요"; }
   await self.registration.showNotification(title, { body, icon: "/icon-192.png", badge: "/badge.png", tag: kind, lang: "ko", data: "/?go=list" });
 })()));

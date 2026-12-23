@@ -37,7 +37,7 @@ import { reminderDays } from "../lib/reminders.ts";
 import { korea, okEndpoint, readDays, readDevice } from "../lib/push-rules.ts";
 test("알림 보낼 날", () => {
   const f = (date: string, x: object = {}): Food => ({ id: 1, name: "a", date, place: "냉장", memo: "", opened: null, within: null, ...x });
-  const b = { v: 1 as const, next: 9, done: [], remind: [1, 3], foods: [f(inDays(5)), f(inDays(2)), f(inDays(-1)), f(inDays(30), { opened: inDays(0), within: 3 })] };
+  const b = { v: 1 as const, codes: {}, done: [], remind: [1, 3], foods: [f(inDays(5)), f(inDays(2)), f(inDays(-1)), f(inDays(30), { opened: inDays(0), within: 3 })] };
   assert.deepEqual(reminderDays(b), [inDays(0), inDays(1), inDays(2), inDays(4)]);
   assert.deepEqual(reminderDays({ ...b, remind: [] }), []);
 });
@@ -47,4 +47,25 @@ test("알림 받을 기기 확인", () => {
   assert.equal(readDevice({ endpoint: "https://fcm.googleapis.com/x", keys: { p256dh: "짧음", auth: "a" } }), null);
   assert.equal(readDays(["2026-02-30"]), null); assert.equal(readDays(["2026-12-23}),x"]), null); assert.deepEqual(readDays(["2026-12-23", "2026-12-23"]), ["2026-12-23"]);
   assert.deepEqual(korea(Date.parse("2026-12-22T23:00:00Z")), { day: "2026-12-23", hour: 8 });
+});
+
+import { canon, merge, newId, readCode, readRecs, readTicket, stamp, toBox, uniqueIds } from "../lib/share-rules.ts";
+test("가족 냉장고 합치기", () => {
+  const f = (id: number, name: string): Food => ({ id, name, date: "2027-01-05", place: "냉장", memo: "", opened: null, within: null }), b = (...foods: Food[]) => ({ ...sample(), foods, done: [] });
+  const base = stamp(b(f(1e15, "우유"), f(2e15, "두부")), {}, 100);
+  const a1 = stamp(b(f(1e15, "우유")), base, 200), b1 = stamp(b(f(1e15, "흰 우유"), f(2e15, "두부"), f(3e15, "빵")), base, 300); // 한쪽은 두부를 지우고, 다른 쪽은 이름을 고치고 빵을 넣음
+  assert.equal(canon(merge(a1, b1, 400)), canon(merge(b1, a1, 400)));
+  assert.deepEqual(toBox(merge(a1, b1, 400), [1]).foods.map((x) => x.name), ["흰 우유", "빵"]);
+  const eat = stamp({ ...b(f(2e15, "두부")), done: [{ ...f(1e15, "우유"), result: "eat" as const, on: "2026-12-23" }] }, base, 500);
+  assert.equal(merge(eat, base)["1000000000000000"].s, "eat");
+  assert.equal(canon(stamp(toBox(eat, []), eat, 900)), canon(eat)); // 바뀐 것이 없으면 시각도 그대로
+  const back = stamp(b(f(1e15, "우유"), f(2e15, "두부")), eat, 600); assert.equal(merge(eat, back)["1000000000000000"].s, "in");
+  const u = uniqueIds(sample()); assert.equal(new Set([...u.foods, ...u.done].map((x) => x.id)).size, 11); assert.ok(u.foods.every((x) => x.id > 1e14)); assert.ok(newId() < Number.MAX_SAFE_INTEGER);
+  const c = { ...b(), codes: { "0012345678905": "과자" } }; assert.deepEqual(toBox(stamp(c, {}), []).codes, c.codes);
+  assert.deepEqual(Object.keys(readRecs([{ id: 1, at: 1, s: "in", name: "x", date: "틀림" }, { id: 2, at: 1, s: "gone" }, null, { id: 3, at: 1, s: "in", name: "가", date: "2027-01-01", place: "냉장" }])!), ["2", "3"]);
+});
+test("초대 링크와 바코드", () => {
+  const t = "A".repeat(22) + "." + "b".repeat(22);
+  assert.deepEqual(readTicket(`냉장고 봐요 https://x.app/#join=${t} 확인`), { room: "A".repeat(22), key: "b".repeat(22) }); assert.equal(readTicket("https://x.app/"), null); assert.equal(readTicket(`#join=${t.slice(0, 40)}`), null);
+  assert.equal(readCode("8801007683508"), "8801007683508"); assert.equal(readCode("012345678905"), "0012345678905"); assert.equal(readCode("abc"), null);
 });
