@@ -21,6 +21,6 @@ export default function Alarm({ box, say }: { box: Box; say: (t: string) => void
     {now === "on" && <><p className="lit">알림이 켜져 있어요</p>{!box.remind.length && <p className="late">알림 시점을 하나도 고르지 않아 알림이 오지 않아요.</p>}
       <div className="two"><button className="soft" disabled={!!busy} onClick={() => run("test", () => sync(box, true), "시험 알림을 보냈어요. 곧 도착합니다")}>{busy === "test" ? "보내는 중" : "시험 알림 보내기"}</button><button className="soft" disabled={!!busy} onClick={() => run("off", disable, "알림을 껐어요")}>알림 끄기</button></div></>}
     {err && <p className="late" role="alert">{err}</p>}
-    <p className="sub">아침 8시에서 9시 사이에 하루 한 번 보내요. 서버에는 알림 보낼 날짜만 맡기고, 음식 이름은 이 폰에만 있어요.</p>
+    <p className="sub">아침 8시에서 9시 사이에 하루 한 번 보내요. 알림 서버에는 보낼 날짜만 맡기고, 음식 이름은 맡기지 않아요.</p>
   </>);
 }
