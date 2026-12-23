@@ -42,7 +42,7 @@ export default function Home({ box, shared, onOpen, onList, onAdd, onAlarm, onSa
           {news?.map((x) => <a key={x.url} className="nrow" href={x.url} target="_blank" rel="noopener noreferrer"><b>{x.title}</b><span className="sub">{x.source}, {day(x.date)}</span></a>)}
           {news && (news.length
             ? <p className="sub foot">식품의약품안전처와 보건복지부가 직접 올린 소식입니다. 누르면 원문이 열립니다.</p>
-            : <p className="sub foot">지금은 소식을 불러오지 못했어요. <a href="https://www.foodsafetykorea.go.kr" target="_blank" rel="noopener noreferrer">식품안전나라</a>에서 볼 수 있습니다.</p>)}
+            : <p className="sub foot">{navigator.onLine ? "지금은 소식을 불러오지 못했어요. " : "인터넷이 연결되면 소식을 보여 드려요. 음식은 그대로 볼 수 있어요. "}<a href="https://www.foodsafetykorea.go.kr" target="_blank" rel="noopener noreferrer">식품안전나라</a>에서 볼 수 있습니다.</p>)}
         </section>
       </div>
     </div>

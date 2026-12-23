@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { iso, monthDay, today } from "@/lib/dates";
 import { mirror, sync } from "@/lib/push-client";
 import { canon, newId, readTicket, stamp, type Ticket } from "@/lib/share-rules";
-import { Ended, exchange, keep, load as loadShare, type Share } from "@/lib/share-client";
+import { Ended, exchange, keep, KEY as SHARE, load as loadShare, type Share } from "@/lib/share-client";
 import { empty, KEY, read, sample, type Box, type Food } from "@/lib/store";
 import { Invite } from "./Family";
 import Form, { type Input } from "./Form";
@@ -33,7 +33,15 @@ export default function App() {
       put(got ?? empty());
     };
     load();
-    const other = (e: StorageEvent) => { if (e.key === KEY) load(); };
+    const other = (e: StorageEvent) => {
+      if (e.key === KEY) load();
+      if (e.key === SHARE) { const s = loadShare(); if (s?.room !== shareNow.current?.room) { shareNow.current = s; putShare(s); setShareState(""); } } // 다른 창에서 함께 쓰기를 켜거나 끈 것
+    };
+    // 화면이 다 뜬 뒤, 인터넷이 없어도 열리도록 지금 화면을 폰에 담는다
+    const pack = window.setTimeout(() => {
+      if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+      navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).then(() => navigator.serviceWorker.ready).then((r) => r.active?.postMessage({ keep: performance.getEntriesByType("resource").map((x) => x.name) })).catch(() => {});
+    }, 1500);
     const back = (e: PopStateEvent) => { setAt(e.state?.eat ?? { view: "home" }); setToast(null); };
     const wake = () => { if (!document.hidden) tick((n) => n + 1); }; // 자정이 지난 뒤 다시 켜면 남은 날을 새로 센다
     // 알림을 눌러 들어오면 냉장고부터 보여 준다
@@ -45,7 +53,7 @@ export default function App() {
     const tapped = (e: MessageEvent) => { if (e.data === "list") { history.pushState({ ...history.state, eat: { view: "list" } }, ""); setAt({ view: "list" }); setTab("전체"); } };
     navigator.serviceWorker?.addEventListener("message", tapped);
     addEventListener("storage", other); addEventListener("popstate", back); document.addEventListener("visibilitychange", wake);
-    return () => { removeEventListener("hashchange", invited); navigator.serviceWorker?.removeEventListener("message", tapped); removeEventListener("storage", other); removeEventListener("popstate", back); document.removeEventListener("visibilitychange", wake); };
+    return () => { clearTimeout(pack); removeEventListener("hashchange", invited); navigator.serviceWorker?.removeEventListener("message", tapped); removeEventListener("storage", other); removeEventListener("popstate", back); document.removeEventListener("visibilitychange", wake); };
   }, []);
 
   // 음식이 바뀌면 알림도 맞춘다. 잠깐 모았다가 보내고, 화면을 닫을 때는 바로 보낸다

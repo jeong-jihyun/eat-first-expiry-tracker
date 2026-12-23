@@ -3,7 +3,7 @@ import { canon, merge, readRecs, stamp, toBox, uniqueIds, type Recs, type Ticket
 import type { Box } from "./store";
 
 export type Share = Ticket & { rev: number; recs: Recs; /** 서버에 올라가 있는 내용 */ sent: string };
-const KEY = "eat-first:share";
+export const KEY = "eat-first:share";
 const b64 = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const raw = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 const rand = () => b64(crypto.getRandomValues(new Uint8Array(16)));

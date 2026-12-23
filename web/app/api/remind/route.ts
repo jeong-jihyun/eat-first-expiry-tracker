@@ -16,6 +16,9 @@ export async function GET() {
       let s = await ring(d, "daily"); if (s === "fail") s = await ring(d, "daily");
       n[s]++; if (s === "gone") await forget(d.endpoint);
     }));
+    // 400일 동안 아무도 고치지 않은 가족 냉장고와 기기는 지운다. 목록은 폰에 남아 있다
+    const old = new Date(Date.now() - 400 * 864e5).toISOString();
+    for (const t of ["eat_share", "eat_push"]) await db(`${t}?updated_at=lt.${old}`, { method: "DELETE" }).catch((e) => console.warn("[clean]", String(e)));
     console.log("[remind]", day, JSON.stringify(n));
     return Response.json(n);
   } catch (e) { console.error("[remind]", String(e)); return Response.json({ error: "보내지 못했습니다" }, { status: 500 }); }
