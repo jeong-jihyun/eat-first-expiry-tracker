@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { iso, monthDay, today } from "@/lib/dates";
+import { mirror, sync } from "@/lib/push-client";
 import { empty, KEY, read, sample, type Box, type Food } from "@/lib/store";
 import Form, { type Input } from "./Form";
 import Home from "./Home";
@@ -30,10 +31,23 @@ export default function App() {
     const other = (e: StorageEvent) => { if (e.key === KEY) load(); };
     const back = (e: PopStateEvent) => { setAt(e.state?.eat ?? { view: "home" }); setToast(null); };
     const wake = () => { if (!document.hidden) tick((n) => n + 1); }; // 자정이 지난 뒤 다시 켜면 남은 날을 새로 센다
-    history.replaceState({ eat: { view: "home" } }, "");
+    // 알림을 눌러 들어오면 냉장고부터 보여 준다
+    const start: Place = new URLSearchParams(location.search).get("go") === "list" ? { view: "list" } : { view: "home" };
+    history.replaceState({ eat: start }, "", "/"); setAt(start);
+    const tapped = (e: MessageEvent) => { if (e.data === "list") { history.pushState({ eat: { view: "list" } }, ""); setAt({ view: "list" }); setTab("전체"); } };
+    navigator.serviceWorker?.addEventListener("message", tapped);
     addEventListener("storage", other); addEventListener("popstate", back); document.addEventListener("visibilitychange", wake);
-    return () => { removeEventListener("storage", other); removeEventListener("popstate", back); document.removeEventListener("visibilitychange", wake); };
+    return () => { navigator.serviceWorker?.removeEventListener("message", tapped); removeEventListener("storage", other); removeEventListener("popstate", back); document.removeEventListener("visibilitychange", wake); };
   }, []);
+
+  // 음식이 바뀌면 알림도 맞춘다. 잠깐 모았다가 보내고, 화면을 닫을 때는 바로 보낸다
+  useEffect(() => {
+    if (!box) return;
+    mirror(box);
+    const send = () => { clearTimeout(t); sync(box).catch(() => {}); }, t = window.setTimeout(send, 1200), hide = () => { if (document.hidden) send(); };
+    document.addEventListener("visibilitychange", hide);
+    return () => { clearTimeout(t); document.removeEventListener("visibilitychange", hide); };
+  }, [box]);
 
   const save = (b: Box) => {
     put(b);
@@ -61,7 +75,7 @@ export default function App() {
   return (<>
     <main className={at.view === "add" ? "" : "tabbed"}>
       {trouble && <p className="trouble" role="alert">{trouble}</p>}
-      {at.view === "home" && <Home box={box} onOpen={open} onAdd={add} onSample={() => { save(sample()); say("예시 음식을 넣었어요. 설정에서 지울 수 있어요"); }} onList={() => { setTab("전체"); go({ view: "list" }); }} />}
+      {at.view === "home" && <Home box={box} onOpen={open} onAdd={add} onSample={() => { save(sample()); say("예시 음식을 넣었어요. 설정에서 지울 수 있어요"); }} onAlarm={() => go({ view: "set" })} onList={() => { setTab("전체"); go({ view: "list" }); }} />}
       {at.view === "list" && <List box={box} tab={tab} setTab={setTab} onOpen={open} />}
       {at.view === "add" && <Form key={at.edit ?? "new"} old={old} onSave={store} onClose={() => history.back()} />}
       {at.view === "log" && <Log box={box} onUndo={undo} />}

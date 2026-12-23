@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import { byDue, left, type Box } from "@/lib/store";
 import { dueLabel } from "@/lib/dates";
 import type { News } from "@/lib/news";
+import { state } from "@/lib/push-client";
 import { Ic, Pic } from "./ui";
 
 const day = (s: string) => { const [, m, d] = s.split("-").map(Number); return `${m}월 ${d}일`; };
 
-export default function Home({ box, onOpen, onList, onAdd, onSample }: { box: Box; onOpen: (id: number) => void; onList: (tab?: string) => void; onAdd: () => void; onSample: () => void }) {
-  const [news, setNews] = useState<News[] | null>(null);
+export default function Home({ box, onOpen, onList, onAdd, onAlarm, onSample }: { box: Box; onOpen: (id: number) => void; onList: (tab?: string) => void; onAdd: () => void; onAlarm: () => void; onSample: () => void }) {
+  const [news, setNews] = useState<News[] | null>(null), [quiet, setQuiet] = useState(false);
+  useEffect(() => { state().then((s) => setQuiet(s === "off" || s === "ios")).catch(() => {}); }, []);
   useEffect(() => {
     const c = new AbortController();
     fetch("/api/news", { signal: c.signal }).then((r) => r.json()).then((x) => setNews(Array.isArray(x.items) ? x.items : [])).catch(() => { if (!c.signal.aborted) setNews([]); });
@@ -31,6 +33,7 @@ export default function Home({ box, onOpen, onList, onAdd, onSample }: { box: Bo
       </section>
       <div className="below">
         {past > 0 && <button className="warn" onClick={() => onList()}><i>!</i><span>날짜가 지난 음식이 {past}개 있어요</span><Ic n="next" className="ch" /></button>}
+        {quiet && box.foods.length > 0 && <button className="warn" onClick={onAlarm}><Ic n="bell" /><span>먹을 날이 다가오면 알려 드릴까요?</span><Ic n="next" className="ch" /></button>}
         <section className="news" aria-busy={!news}>
           <h2>건강 뉴스</h2>
           {!news && [1, 2, 3].map((i) => <div key={i} className="nrow wait"><span /><span /></div>)}

@@ -32,3 +32,19 @@ test("뉴스 읽기와 고르기", () => {
   assert.equal(got.length, 2); assert.deepEqual(got[0], { title: "겨울철 노로바이러스 식중독 주의", url: "https://www.mfds.go.kr/a?x=1&y=2", source: "식품의약품안전처", date: "2026-12-22" });
   assert.deepEqual(pick(got).map((x) => x.title), ["겨울철 노로바이러스 식중독 주의"]);
 });
+
+import { reminderDays } from "../lib/reminders.ts";
+import { korea, okEndpoint, readDays, readDevice } from "../lib/push-rules.ts";
+test("알림 보낼 날", () => {
+  const f = (date: string, x: object = {}): Food => ({ id: 1, name: "a", date, place: "냉장", memo: "", opened: null, within: null, ...x });
+  const b = { v: 1 as const, next: 9, done: [], remind: [1, 3], foods: [f(inDays(5)), f(inDays(2)), f(inDays(-1)), f(inDays(30), { opened: inDays(0), within: 3 })] };
+  assert.deepEqual(reminderDays(b), [inDays(0), inDays(1), inDays(2), inDays(4)]);
+  assert.deepEqual(reminderDays({ ...b, remind: [] }), []);
+});
+test("알림 받을 기기 확인", () => {
+  for (const u of ["https://fcm.googleapis.com/fcm/send/abc", "https://web.push.apple.com/Q", "https://updates.push.services.mozilla.com/wpush/v2/x", "https://sg2p.notify.windows.com/w/?token=1"]) assert.ok(okEndpoint(u), u);
+  for (const u of ["http://fcm.googleapis.com/x", "https://fcm.googleapis.com.evil.kr/x", "https://127.0.0.1/x", "https://evilpush.apple.com.kr/", "https://fcm.googleapis.com:8443/x", "https://notpush.apple.com/", null, "x"]) assert.ok(!okEndpoint(u), String(u));
+  assert.equal(readDevice({ endpoint: "https://fcm.googleapis.com/x", keys: { p256dh: "짧음", auth: "a" } }), null);
+  assert.equal(readDays(["2026-02-30"]), null); assert.equal(readDays(["2026-12-23}),x"]), null); assert.deepEqual(readDays(["2026-12-23", "2026-12-23"]), ["2026-12-23"]);
+  assert.deepEqual(korea(Date.parse("2026-12-22T23:00:00Z")), { day: "2026-12-23", hour: 8 });
+});

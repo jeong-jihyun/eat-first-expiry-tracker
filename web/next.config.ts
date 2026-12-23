@@ -5,7 +5,7 @@ const config: NextConfig = {
   turbopack: { root: path.resolve(".") },
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: [
+    return [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] }, { source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "DENY" }, // 다른 사이트가 이 화면을 덮어씌워 누르게 하지 못하게
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },

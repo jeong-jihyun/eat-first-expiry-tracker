@@ -56,3 +56,6 @@ nav button{min-height:58px;display:grid;justify-items:center;align-content:cente
 @media(prefers-color-scheme:dark){.hero{background:#214fb8}}
 /* 알림 글이나 아래 메뉴가 눌러야 할 버튼을 가리지 않게 */
 html{scroll-padding:80px 0 calc(150px + env(safe-area-inset-bottom))}#toast{pointer-events:none}#toast button{pointer-events:auto}main:not(:has(#list))~#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+
+/* 알림 */
+.how{display:grid;gap:6px;background:var(--orb);color:var(--ink);border-radius:14px;padding:14px 16px}.how p:first-child{font-weight:700}.lit{font-weight:700;color:var(--mt)}.soft.wait{height:54px;opacity:.6}.warn>.ic:first-child{color:var(--mt);width:22px;height:22px}
