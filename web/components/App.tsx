@@ -118,7 +118,7 @@ export default function App() {
       {at.view === "log" && <Log box={box} onUndo={undo} />}
       {at.view === "set" && <Settings box={box} setBox={save} say={say} share={share} shareState={shareState} setShare={adopt} onTicket={setTicket} />}
     </main>
-    {at.view === "list" && <button id="plus" onClick={add}><Ic n="plus" />넣기</button>}
+    {at.view === "list" && <button id="plus" aria-label="음식 넣기" onClick={add}><Ic n="plus" /></button>}
     {at.view !== "add" && <nav aria-label="메뉴">{MENU.map(([v, i, t]) => <button key={v} aria-current={at.view === v ? "page" : undefined} onClick={() => { if (at.view !== v) go({ view: v }); else scrollTo(0, 0); }}><Ic n={i} />{t}</button>)}</nav>}
     {opened && <Sheet key={opened.id} f={opened} onClose={() => history.back()} onChange={(f) => save({ ...box, foods: box.foods.map((x) => (x.id === f.id ? f : x)) })} onDone={(r) => finish(opened, r)} onEdit={() => go({ view: "add", edit: opened.id }, true)} />}
     {ticket && <Invite ticket={ticket} box={box} now={share} setShare={adopt} onClose={() => setTicket(null)} say={say} />}

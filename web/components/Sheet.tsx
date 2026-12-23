@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { dueLabel, iso, monthDay, today } from "@/lib/dates";
+import { dueLabel, iso, monthDay, today, withWeekday } from "@/lib/dates";
 import { dueDate, left, type Food } from "@/lib/store";
 import { Ic, Ok, Pic } from "./ui";
 
@@ -11,7 +11,8 @@ export default function Sheet({ f, onClose, onChange, onDone, onEdit }: { f: Foo
   return (
     <dialog ref={ref} aria-labelledby="dn" onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}><div id="dbox">
       <i className="grip" />
-      <div className="top"><Pic name={f.name} /><div><h2 id="dn" style={{ fontSize: 22 }}>{f.name}</h2><p className={`due ${past ? "late" : n <= 3 ? "soon" : ""}`}>{dueLabel(n)}</p><p className="sub">포장 날짜 {monthDay(f.date)}, {f.place}</p>{f.memo && <p className="sub">{f.memo}</p>}</div></div>
+      <div className="top"><Pic name={f.name} /><div><h2 id="dn" style={{ fontSize: 22 }}>{f.name}</h2><p className="sub">{f.place}, 포장 날짜 {monthDay(f.date)}</p>{f.memo && <p className="sub">{f.memo}</p>}</div></div>
+      <p className={`due ${past ? "late" : n <= 3 ? "soon" : ""}`}><b>{dueLabel(n)}</b><span>{withWeekday(dueDate(f))}</span></p>
       {past ? <p>지난 음식은 먹지 않는 것이 원칙이에요.</p> : <div><h2>{f.opened ? "개봉했어요" : "개봉했나요?"}</h2>
         <p className="sub" style={{ margin: "3px 0 11px" }}>{f.opened ? `${monthDay(dueDate(f))}까지 먹기로 했어요.` : "뜯으면 포장 날짜보다 빨리 먹어야 해요. 며칠 안에 먹을지 고르세요."}</p>
         <div className="chips">{[1, 2, 3, 5].map((k) => <button key={k} aria-pressed={f.within === k} onClick={() => within(k)}>{k}일</button>)}{f.opened && <button onClick={() => within(null)}>취소</button>}</div></div>}

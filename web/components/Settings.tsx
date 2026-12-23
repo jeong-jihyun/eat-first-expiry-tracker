@@ -5,7 +5,6 @@ import type { Share } from "@/lib/share-client";
 import type { Ticket } from "@/lib/share-rules";
 import Alarm from "./Alarm";
 import Family from "./Family";
-import { Ic } from "./ui";
 
 const WHEN: [number, string][] = [[0, "당일"], [1, "하루 전"], [3, "3일 전"], [7, "1주 전"], [30, "한 달 전"], [90, "석 달 전"], [180, "반년 전"]];
 export default function Settings({ box, setBox, say, share, shareState, setShare, onTicket }: { box: Box; setBox: (b: Box) => void; say: (t: string) => void; share: Share | null; shareState: string; setShare: (s: Share | null, b?: Box) => void; onTicket: (t: Ticket) => void }) {
@@ -17,7 +16,7 @@ export default function Settings({ box, setBox, say, share, shareState, setShare
     <div className="nar pad">
       <div className="sec"><h2>알림</h2><Alarm box={box} say={say} /></div>
       <div className="sec"><h2>알림 시점</h2><p className="sub">여러 개 고를 수 있어요. 화장품처럼 오래 두는 것은 반년 전도 됩니다.</p>
-        <div id="rem">{WHEN.map(([n, t]) => <button key={n} aria-pressed={box.remind.includes(n)} onClick={() => setBox({ ...box, remind: box.remind.includes(n) ? box.remind.filter((x) => x !== n) : [...box.remind, n] })}>{t}<i><Ic n="check" /></i></button>)}</div></div>
+        <div id="rem">{WHEN.map(([n, t]) => <button key={n} className="sw" role="switch" aria-checked={box.remind.includes(n)} onClick={() => setBox({ ...box, remind: box.remind.includes(n) ? box.remind.filter((x) => x !== n) : [...box.remind, n] })}>{t}<i /></button>)}</div></div>
       <div className="sec"><h2>가족과 함께 쓰기</h2><Family box={box} share={share} state={shareState} setShare={setShare} onTicket={onTicket} say={say} /></div>
       <div className="sec"><h2>내 기록 지키기</h2><p className="sub">{share ? "함께 쓰는 동안에는 가족의 폰에도 같은 목록이 있어요." : "기록은 이 폰의 지금 쓰는 인터넷 앱에만 저장됩니다."} 폰을 바꾸거나 인터넷 기록을 지우기 전에 복사해 두세요.</p>
         <button className="soft" onClick={copy} disabled={!box.foods.length && !box.done.length}>기록 복사하기</button>
@@ -30,7 +29,7 @@ export default function Settings({ box, setBox, say, share, shareState, setShare
       {!share && (box.foods.length > 0 || box.done.length > 0) && <div className="sec"><h2>모두 지우기</h2>{wipe
         ? <><p>음식 {box.foods.length}개와 기록 {box.done.length}개를 지웁니다. 되돌릴 수 없어요.</p><div className="two"><button className="soft" onClick={() => setWipe(false)}>취소</button><button className="soft late" onClick={() => { setBox({ ...empty(), remind: box.remind, codes: box.codes }); setWipe(false); say("모두 지웠어요"); }}>지우기</button></div></>
         : <button className="soft late" onClick={() => setWipe(true)}>음식과 기록 지우기</button>}</div>}
-      <p className="sub" style={{ padding: "0 20px 20px" }}>먼저 먹자 1.2. 광고와 결제가 없는 생활 앱입니다. 바코드 이름의 일부는 Open Food Facts 자료입니다.</p>
+      <p className="sub" style={{ padding: "0 20px 20px" }}>먼저 먹자 1.3. 광고와 결제가 없는 생활 앱입니다. 바코드 이름의 일부는 Open Food Facts 자료입니다.</p>
     </div>
   </>);
 }

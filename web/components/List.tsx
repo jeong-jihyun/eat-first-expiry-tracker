@@ -19,7 +19,7 @@ export default function List({ box, tab, setTab, onOpen }: { box: Box; tab: stri
   }
   return (<>
     <header><div className="pg">
-      <div className="bar"><h1>냉장고</h1><button aria-expanded={q !== null} onClick={() => setQ(q === null ? "" : null)}><Ic n="find" />찾기</button></div>
+      <div className="bar"><h1>냉장고</h1><button aria-expanded={q !== null} aria-label="찾기" onClick={() => setQ(q === null ? "" : null)}><Ic n="find" /></button></div>
       {q !== null && <div id="find"><input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} aria-label="이름으로 찾기" placeholder="이름으로 찾기 (예: 두부)" autoComplete="off" /><button onClick={() => setQ(null)}>닫기</button></div>}
       {box.foods.length > 0 && <div className="chips" id="tabs">{tabs.map(([t, n]) => <button key={t} aria-pressed={!word && now === t} onClick={() => { setTab(t); setQ(null); scrollTo(0, 0); }}>{t} {n}</button>)}</div>}
     </div></header>

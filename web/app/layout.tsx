@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "먼저 먹자", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#2f6bf0" }, { media: "(prefers-color-scheme: dark)", color: "#10151d" }] };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f6f6fb" }, { media: "(prefers-color-scheme: dark)", color: "#15151d" }] };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { create, end, Ended, join, link, peek, type Share } from "@/lib/share-client";
 import { readTicket, type Ticket } from "@/lib/share-rules";
 import type { Box } from "@/lib/store";
+import { Fridge } from "./ui";
 
 type Set = (s: Share | null, b?: Box) => void;
 const why = (e: unknown, other: string) => (e instanceof Error && /[가-힣]/.test(e.message) ? e.message : other);
@@ -46,7 +47,7 @@ export function Invite({ ticket, box, now, setShare, onClose, say }: { ticket: T
   const n = got ? Object.values(got.recs).filter((r) => r.s === "in").length : 0;
   return (
     <dialog ref={ref} aria-labelledby="iv" onCancel={(e) => { e.preventDefault(); onClose(); }}><div id="dbox"><i className="grip" />
-      <div><h2 id="iv" style={{ fontSize: 22 }}>가족 냉장고에 초대받았어요</h2><p className="sub" role="status" style={{ marginTop: 4 }}>{got ? `음식 ${n}개가 들어 있어요.` : err ? "" : "냉장고를 여는 중"}</p></div>
+      <div className="inv"><Fridge plus /><h2 id="iv" style={{ fontSize: 23 }}>가족 냉장고에 초대받았어요</h2><p className="sub" role="status" style={{ marginTop: 4 }}>{got ? `음식 ${n}개가 들어 있어요.` : err ? "" : "냉장고를 여는 중"}</p></div>
       {err && <p className="late" role="alert">{err}</p>}
       {inapp && <div className="how"><p>지금은 다른 앱 안에서 열려 있어요.</p><p>여기서 들어가면 크롬이나 홈 화면의 앱에서는 이 냉장고가 보이지 않아요. 늘 쓰는 인터넷 앱에서 열어 주세요.</p>
         {kakao ? <a className="go" href={`kakaotalk://web/openExternal?url=${encodeURIComponent(link(ticket))}`}>인터넷 앱으로 열기</a> : <button className="go" onClick={() => navigator.clipboard.writeText(link(ticket)).then(() => setCopied(true), () => {})}>{copied ? "복사했어요. 인터넷 앱에 붙여 넣으세요" : "링크 복사하기"}</button>}</div>}

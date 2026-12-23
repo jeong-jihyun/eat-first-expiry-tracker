@@ -4,7 +4,7 @@ import { byDue, left, type Box } from "@/lib/store";
 import { dueLabel } from "@/lib/dates";
 import type { News } from "@/lib/news";
 import { state } from "@/lib/push-client";
-import { Ic, Pic } from "./ui";
+import { Fridge, Ic, Pic } from "./ui";
 
 const day = (s: string) => { const [, m, d] = s.split("-").map(Number); return `${m}월 ${d}일`; };
 
@@ -19,18 +19,20 @@ export default function Home({ box, shared, onOpen, onList, onAdd, onAlarm, onSa
   const sorted = [...box.foods].sort(byDue), line = sorted.filter((f) => left(f) >= 0).slice(0, 3), past = sorted.filter((f) => left(f) < 0).length;
   return (
     <div className="pg home">
-      <section className="hero">
-        <h1>먼저 먹자</h1>
-        <p>{line.length ? "냉장고 속 음식이 순서대로 줄을 섰어요" : "잊고 버리는 음식이 없도록"}</p>
-        <div className={`queue ${line.length ? "" : "still"}`}>
-          {line.length
-            ? line.map((f) => <button key={f.id} onClick={() => onOpen(f.id)}><Pic name={f.name} /><span className="plate"><b>{f.name}</b><span className={left(f) <= 3 ? "hot" : ""}>{dueLabel(left(f))}</span></span></button>)
-            : ["우유", "두부", "채소"].map((n) => <div key={n}><Pic name={n} /><span className="plate" /></div>)}
-        </div>
-        {box.foods.length
-          ? <div className="hgos"><button className="hgo" onClick={() => onList()}>냉장고 <span>{box.foods.length}개</span></button><button className="hgo line" onClick={onAdd}>넣기</button></div>
-          : <div className={shared ? "" : "hgos"}><button className="hgo" onClick={onAdd}>첫 음식 넣기</button>{!shared && <button className="hgo line" onClick={onSample}>예시로 보기</button>}</div>}
-      </section>
+      {box.foods.length
+        ? <section className="hero">
+          <h1>먼저 먹자</h1>
+          <p>{line.length ? "이 음식부터 드세요" : "잊고 버리는 음식이 없도록"}</p>
+          {line.length > 0 && <div className="queue">{line.map((f) => <button key={f.id} onClick={() => onOpen(f.id)}><Pic name={f.name} /><b>{f.name}</b><span className={left(f) <= 3 ? "hot" : ""}>{dueLabel(left(f))}</span></button>)}</div>}
+          <div className="hgos" style={line.length ? undefined : { marginTop: 18 }}><button className="pill" onClick={() => onList()}>냉장고 열기 <span>{box.foods.length}개</span></button><button className="pill hi" onClick={onAdd}><Ic n="plus" />넣기</button></div>
+        </section>
+        : <section className="hero hello">
+          <Fridge />
+          <h1>먼저 먹자</h1>
+          <p>먼저 먹을 것부터 알려 드려요</p>
+          <button className="pill hi" onClick={onAdd}>첫 음식 넣기</button>
+          {!shared && <button className="pill" onClick={onSample}>예시로 보기</button>}
+        </section>}
       <div className="below">
         {past > 0 && <button className="warn" onClick={() => onList()}><i>!</i><span>날짜가 지난 음식이 {past}개 있어요</span><Ic n="next" className="ch" /></button>}
         {quiet && box.foods.length > 0 && <button className="warn" onClick={onAlarm}><Ic n="bell" /><span>먹을 날이 다가오면 알려 드릴까요?</span><Ic n="next" className="ch" /></button>}
