@@ -30,6 +30,8 @@ export default function App() {
       try { raw = localStorage.getItem(KEY); } catch { setTrouble("이 화면에서는 저장할 수 없어요. 비공개 창이면 일반 창에서 열어 주세요."); }
       const got = raw ? read(raw) : null;
       if (raw && !got) { try { localStorage.setItem(`${KEY}:broken`, raw); } catch {} } // 못 읽는 기록도 지우지 않는다
+      // 옛 주소로 들어오면 새 주소로 보낸다. 옛 주소에 넣어 둔 음식이 있으면 그대로 쓰게 둔다 (기록은 주소마다 따로 저장된다)
+      if (!raw && location.hostname === "first-line-kit.vercel.app") return location.replace(`https://eat-first-app.vercel.app/${location.search}${location.hash}`);
       put(got ?? empty());
     };
     load();
