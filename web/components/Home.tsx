@@ -6,7 +6,7 @@ import { state } from "@/lib/push-client";
 import { Ic, Pic } from "./ui";
 
 const Logo = () => <img className="logo" src="/icon-192.png" width={64} height={64} alt="" />;
-const Photo = () => <img className="photo" src="/fridge.webp" width={1200} height={900} alt="냉장고 안에서 본, 문을 열고 음식을 들여다보는 엄마와 아이" />;
+const Photo = () => <img className="photo" src="/fridge-2.webp" width={1200} height={900} alt="냉장고 안에서 본, 문을 열고 음식을 들여다보는 엄마와 아이" />;
 /** 무슨 앱인지, 어떻게 쓰는지 */
 const HOW = [["code", "바코드를 찍거나 이름을 적어요", "제품 이름은 앱이 찾아 채워요"], ["cal", "포장에 적힌 날짜를 넣어요", "먼저 먹을 것부터 줄을 세워요"], ["bell", "먹을 날이 다가오면 알려 드려요", "며칠 전에 받을지 고를 수 있어요"]] as const;
 

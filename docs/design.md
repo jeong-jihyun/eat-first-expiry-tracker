@@ -37,7 +37,7 @@ Pretendard 한 가지. 홈 제목 32~40px, 화면 제목 20px, 음식 이름 18p
 
 ## 상징
 
-흰 냉장고입니다. 초대 화면은 `web/components/ui.tsx`의 `Fridge`, 앱 아이콘은 냉장고에 시계를 붙인 그림입니다. 음식 그림은 `web/lib/food-art.ts`에 있습니다. 모두 직접 그렸습니다. 홈 맨 위 사진(`web/public/fridge.webp`)만 Canva로 만든 AI 사진이고, 실제 인물이 아닙니다.
+흰 냉장고입니다. 초대 화면은 `web/components/ui.tsx`의 `Fridge`, 앱 아이콘은 냉장고에 시계를 붙인 그림입니다. 음식 그림은 `web/lib/food-art.ts`에 있습니다. 모두 직접 그렸습니다. 홈 맨 위 사진(`web/public/fridge-2.webp`)만 사용자가 준 사진입니다.
 
 ## 화면 폭
 
