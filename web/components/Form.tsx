@@ -5,7 +5,7 @@ import { COMMON, PLACES, usualPlace } from "@/lib/foods";
 import { readLabel } from "@/lib/label";
 import { readText, warmUp } from "@/lib/ocr";
 import { getGoods, getPhoto, putGoods, shrink } from "@/lib/photos";
-import { splitParts, type Info } from "@/lib/product";
+import { okCode, splitParts, type Info } from "@/lib/product";
 import type { Food } from "@/lib/store";
 import { PhotoField } from "./Photo";
 import Scan from "./Scan";
@@ -13,7 +13,8 @@ import { Ic, Pic } from "./ui";
 
 export type Input = Pick<Food, "name" | "date" | "place" | "memo"> & { code?: string; /** 없으면 그대로 두고, null 이면 지운다 */ photo?: Blob | null };
 const OTHER = "다른 자리";
-type Goods = Info & { code: string; name: string; photo?: boolean };
+type By = "safety" | "world" | "people";
+type Goods = Info & { code: string; name: string; photo?: boolean; by?: By };
 /** 바코드로 찾은 제품 정보 */
 function About({ x, name }: { x: Goods; name: string }) {
   const [all, setAll] = useState(false), parts = x.parts.join(", "), long = parts.length > 70;
@@ -21,7 +22,7 @@ function About({ x, name }: { x: Goods; name: string }) {
   if (!rows.length) return null;
   return (<div className="goods"><dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={k === "원재료" && long && !all ? "cut" : ""}>{v}</dd></div>)}</dl>
     {long && <button type="button" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "원재료 접기" : "원재료 모두 보기"}</button>}
-    <p className="sub">{x.photo ? "사진에서 읽은 글이라 틀린 글자가 있을 수 있어요." : "식품안전나라의 예전 자료라 지금 포장과 다를 수 있어요."} 알레르기와 소비기한은 꼭 포장에서 확인하세요.</p></div>);
+    <p className="sub">{x.photo ? "사진에서 읽은 글이라 틀린 글자가 있을 수 있어요." : x.by === "people" ? "앱을 쓰는 분이 등록한 정보라 틀릴 수 있어요." : "식품안전나라의 예전 자료라 지금 포장과 다를 수 있어요."} 알레르기와 소비기한은 꼭 포장에서 확인하세요.</p></div>);
 }
 
 export default function Form({ old, codes, scan, onScan, onSave, onClose }: { old?: Food; codes: Record<string, string>; scan: boolean; onScan: () => void; onSave: (x: Input) => void; onClose: () => void }) {
@@ -38,15 +39,17 @@ export default function Form({ old, codes, scan, onScan, onSave, onClose }: { ol
     if (!name.trim()) { setMsg("이름을 적거나 골라 주세요."); return nameRef.current?.focus(); }
     if (!date) { setMsg(wrong ? "없는 날짜예요. 다시 확인해 주세요." : "날짜를 적어 주세요. 예: 1228"); return numRef.current?.focus(); }
     if (code && goods?.photo) { const { code: _c, name: _n, photo: _p, ...info } = goods; putGoods(code, info).catch(() => {}); }
+    // 공공자료에 없는 제품은 이름을 우리 자료에 넣어 다음 사람도 찾게 한다. 날짜, 메모, 사진은 보내지 않는다
+    if (code && give && name.trim() !== give.name) { const g = goods?.photo ? goods : null; fetch("/api/goods", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, name: name.trim(), info: g ? { maker: g.maker, kind: g.kind, parts: g.parts, food: g.food } : {} }) }).catch(() => {}); }
     onSave({ name: name.trim(), date, place: place === OTHER ? custom.trim() || OTHER : place, memo: memo.trim(), ...(code ? { code } : {}), ...(newPhoto.current ? { photo } : {}) });
   };
   // 이름을 바꾸거나 다시 찍을 때마다 번호가 오른다. 찾는 동안 번호가 바뀌었으면 늦게 온 이름은 버린다
   const nameNow = useRef(name); nameNow.current = name;
-  const turn = useRef(0), fromCode = useRef(false), last = useRef(""), [goods, setGoods] = useState<Goods | null>(null);
+  const turn = useRef(0), fromCode = useRef(false), last = useRef(""), [give, setGive] = useState<{ name: string | null } | null>(null), [goods, setGoods] = useState<Goods | null>(null);
   const write = (n: string, byCode = false) => { turn.current++; fromCode.current = byCode; setName(n); setMsg(""); };
   const found = async (c: string) => {
-    onClose(); setCode(c); setMsg(""); setGoods(null); setNone(""); setGuess([]); setFailed(false); reads.current++; setBusy(""); last.current = c;
-    const known = codes[c], ask = fetch(`/api/barcode?code=${c}`).then((r) => r.json()).then((x: { name: string | null; info?: Info }) => { if (last.current === c && x.name && x.info) setGoods({ ...x.info, code: c, name: x.name }); return x.name; }).catch(() => null);
+    onClose(); setCode(c); setMsg(""); setGoods(null); setGive(null); setNone(""); setGuess([]); setFailed(false); reads.current++; setBusy(""); last.current = c;
+    const known = codes[c], ask = fetch(`/api/barcode?code=${c}`).then((r) => r.json()).then((x: { name: string | null; by?: By; info?: Info; failed?: boolean }) => { if (last.current === c) { if (x.name && x.info) setGoods({ ...x.info, code: c, name: x.name, by: x.by }); if (x.by !== "safety" && !x.failed && okCode(c)) setGive({ name: x.name }); } return x.name; }).catch(() => null);
     getGoods(c).then((i) => { if (i && last.current === c) setGoods((g) => g ?? { ...i, code: c, name: known ?? "", photo: true }); }).catch(() => {});
     if (known) { write(known, true); setTip(`바코드 ${c}를 읽어 전에 적은 이름을 넣었어요.`); return; }
     if (fromCode.current) write(""); // 앞에 찍은 다른 제품의 이름이 남지 않게 한다
@@ -76,6 +79,7 @@ export default function Form({ old, codes, scan, onScan, onSave, onClose }: { ol
         {!old && <button type="button" className="soft bar1" onClick={onScan}><Ic n="code" />바코드로 이름 넣기</button>}
         <input ref={nameRef} className="fld" value={name} maxLength={40} onChange={(e) => write(e.target.value)} aria-label="이름" placeholder="이름 (예: 두부)" autoComplete="off" enterKeyHint="next" />
         {tip && <p className="sub" role="status">{tip}</p>}
+        {give && <p className="sub">공공자료에 없는 제품이라, 넣으면 제품 이름과 정보가 우리 자료에 저장되어 다른 분도 찾을 수 있어요.</p>}
         {none && !busy && !guess.length && !failed && <div className="goods"><p>포장 뒷면의 글씨가 다 보이게 한 번 찍어 주세요. 이름과 원재료를 앱이 채워요.</p><label className="soft pickone tint">포장 찍어 채우기<input type="file" accept="image/*" capture="environment" onChange={(e) => { shoot(e.target.files?.[0]); e.target.value = ""; }} /></label></div>}
         {busy && <p className="goods wait1" role="status">{busy}</p>}
         {guess.length > 0 && <div className="goods"><p>사진에서 읽은 글씨예요. 이름을 눌러 주세요.</p><div className="chips">{guess.map((g) => <button type="button" key={g} aria-pressed={name === g} onClick={() => { write(g); setTip(""); }}>{g}</button>)}</div></div>}

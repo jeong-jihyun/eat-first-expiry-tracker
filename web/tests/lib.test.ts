@@ -106,3 +106,10 @@ test("생활용품 포장: 품명, 전성분, 책임판매업자", async () => {
   assert.equal(a.name, "순한 물티슈 캡형 100매"); assert.equal(a.info.maker, "시험상사(주)"); assert.deepEqual(a.info.parts, ["정제수", "글리세린", "향료"]);
   const b = readLabel([L(50, 100, 120, "제품의 명칭"), L(200, 100, 500, "시험 핸드크림"), L(50, 150, 300, "품목보고번호 2020")], splitParts); assert.equal(b.name, "시험 핸드크림");
 });
+
+test("제품 저장: 바코드와 이름이 맞는 것만 받는다", async () => {
+  const { okCode, readSaid } = await import("../lib/product.ts");
+  assert.ok(okCode("8809855215285")); assert.ok(okCode("8804973305405")); assert.ok(!okCode("8809855215286")); assert.ok(!okCode("2100000000005"));
+  assert.deepEqual(readSaid({ code: "8809855215285", name: " 순한  물티슈 ", info: { maker: "시험상사", parts: ["정제수", 3], bad: 1 } }), { code: "8809855215285", name: "순한 물티슈", info: { maker: "시험상사", parts: ["정제수"] } });
+  for (const name of ["", "12", "www.a.com 광고", "전화 010-1234-5678"]) assert.equal(readSaid({ code: "8809855215285", name }), null);
+});
