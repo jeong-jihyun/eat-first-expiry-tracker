@@ -22,21 +22,26 @@ export default function Form({ old, codes, scan, onScan, onSave, onClose }: { ol
     if (!date) { setMsg(wrong ? "없는 날짜예요. 다시 확인해 주세요." : "날짜를 적어 주세요. 예: 1228"); return numRef.current?.focus(); }
     onSave({ name: name.trim(), date, place: place === OTHER ? custom.trim() || OTHER : place, memo: memo.trim(), ...(code ? { code } : {}) });
   };
+  // 이름을 바꾸거나 다시 찍을 때마다 번호가 오른다. 찾는 동안 번호가 바뀌었으면 늦게 온 이름은 버린다
+  const turn = useRef(0), fromCode = useRef(false);
+  const write = (n: string, byCode = false) => { turn.current++; fromCode.current = byCode; setName(n); setMsg(""); };
   const found = async (c: string) => {
     onClose(); setCode(c); setMsg("");
-    if (codes[c]) { setName(codes[c]); setTip(`바코드 ${c}를 읽어 전에 적은 이름을 넣었어요.`); return; }
-    setTip(`바코드 ${c}를 읽었어요. 이름을 찾는 중`); let n: string | null = null;
+    if (codes[c]) { write(codes[c], true); setTip(`바코드 ${c}를 읽어 전에 적은 이름을 넣었어요.`); return; }
+    if (fromCode.current) write(""); // 앞에 찍은 다른 제품의 이름이 남지 않게 한다
+    const mine = ++turn.current; setTip(`바코드 ${c}를 읽었어요. 이름을 찾는 중`); let n: string | null = null;
     try { n = (await (await fetch(`/api/barcode?code=${c}`)).json()).name; } catch {}
-    if (n) { setName((x) => x || n!); setTip(`바코드 ${c}에서 찾은 이름이에요. 알아보기 쉽게 고쳐도 됩니다.`); } else { setTip(`바코드 ${c}는 잘 읽었는데 자료에 이름이 없어요. 한 번 적어 두면 다음부터 저절로 채워요.`); nameRef.current?.focus(); }
+    if (mine !== turn.current) { setTip((t) => (t.includes(c) ? `바코드 ${c}를 읽었어요. 적은 이름을 기억해 둘게요.` : t)); return; }
+    if (n) { write(n, true); setTip(`바코드 ${c}에서 찾은 이름이에요. 알아보기 쉽게 고쳐도 됩니다.`); } else { setTip(`바코드 ${c}는 잘 읽었는데 자료에 이름이 없어요. 한 번 적어 두면 다음부터 저절로 채워요.`); nameRef.current?.focus(); }
   };
   return (<>
     <header><div className="nar bar"><h1>{old ? "고치기" : "음식 넣기"}</h1><button onClick={onClose} aria-label="닫기"><Ic n="close" /></button></div></header>
     <form className="nar" onSubmit={save}>
       <div className="sec"><div id="pv"><Pic name={name || "그밖"} /></div>
         {!old && <button type="button" className="soft bar1" onClick={onScan}><Ic n="code" />바코드로 이름 넣기</button>}
-        <input ref={nameRef} className="fld" value={name} maxLength={40} onChange={(e) => { setName(e.target.value); setMsg(""); }} aria-label="이름" placeholder="이름 (예: 두부)" autoComplete="off" enterKeyHint="next" />
+        <input ref={nameRef} className="fld" value={name} maxLength={40} onChange={(e) => write(e.target.value)} aria-label="이름" placeholder="이름 (예: 두부)" autoComplete="off" enterKeyHint="next" />
         {tip && <p className="sub" role="status">{tip}</p>}
-        {!old && <div className="chips">{COMMON.map((k) => <button type="button" key={k} aria-pressed={name === k} onClick={() => { setName(k); setMsg(""); numRef.current?.focus(); }}>{k}</button>)}</div>}
+        {!old && <div className="chips">{COMMON.map((k) => <button type="button" key={k} aria-pressed={name === k} onClick={() => { write(k); numRef.current?.focus(); }}>{k}</button>)}</div>}
       </div>
       <div className="sec"><h2><label htmlFor="num">포장 날짜</label></h2>
         <div className="nw"><input ref={numRef} className="fld" id="num" inputMode="numeric" value={num} maxLength={12} onChange={(e) => { setNum(e.target.value); setMsg(""); }} placeholder="숫자만 (예: 1228)" autoComplete="off" aria-describedby="read" /><Ic n="cal" /></div>
