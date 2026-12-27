@@ -24,10 +24,10 @@ export default function Form({ old, codes, scan, onScan, onSave, onClose }: { ol
   };
   const found = async (c: string) => {
     onClose(); setCode(c); setMsg("");
-    if (codes[c]) { setName(codes[c]); setTip("전에 적은 이름을 넣었어요."); return; }
-    setTip("이름을 찾는 중"); let n: string | null = null;
+    if (codes[c]) { setName(codes[c]); setTip(`바코드 ${c}를 읽어 전에 적은 이름을 넣었어요.`); return; }
+    setTip(`바코드 ${c}를 읽었어요. 이름을 찾는 중`); let n: string | null = null;
     try { n = (await (await fetch(`/api/barcode?code=${c}`)).json()).name; } catch {}
-    if (n) { setName((x) => x || n!); setTip("찾은 이름이에요. 알아보기 쉽게 고쳐도 됩니다."); } else { setTip("처음 보는 바코드예요. 이름을 적어 두면 다음부터 저절로 채워요."); nameRef.current?.focus(); }
+    if (n) { setName((x) => x || n!); setTip(`바코드 ${c}에서 찾은 이름이에요. 알아보기 쉽게 고쳐도 됩니다.`); } else { setTip(`바코드 ${c}는 잘 읽었는데 자료에 이름이 없어요. 한 번 적어 두면 다음부터 저절로 채워요.`); nameRef.current?.focus(); }
   };
   return (<>
     <header><div className="nar bar"><h1>{old ? "고치기" : "음식 넣기"}</h1><button onClick={onClose} aria-label="닫기"><Ic n="close" /></button></div></header>
