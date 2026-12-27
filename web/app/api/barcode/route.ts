@@ -21,7 +21,7 @@ async function korea(code: string): Promise<Got> {
   if (!x) return { name: "" };
   let parts: string[] = [], part = false;
   if (/^\d+$/.test(x.PRDLST_REPORT_NO ?? "")) try { parts = readParts((await safety("C002", `PRDLST_REPORT_NO=${x.PRDLST_REPORT_NO}`, 100)).filter((v) => v.PRDLST_REPORT_NO === x.PRDLST_REPORT_NO)); } catch (e) { part = true; warn(e); }
-  return { name: tidy(x.PRDLST_NM), part, info: { maker: tidy(x.BSSH_NM), kind: tidy(x.PRDLST_DCNM), keep: tidy(x.POG_DAYCNT, 120), parts } };
+  return { name: tidy(x.PRDLST_NM), part, info: { maker: tidy(x.BSSH_NM), kind: tidy(x.PRDLST_DCNM), keep: tidy(x.POG_DAYCNT, 120).replace(/^(\d+)\s*월$/, "$1개월"), parts } };
 }
 const warn = (e: unknown) => console.warn("[barcode]", String(e).replace(/\/api\/[^/]+\//, "/api/***/"));
 /** Open Food Facts(ODbL). 누구나 쓸 수 있지만 한국 제품은 적다 */
