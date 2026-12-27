@@ -99,3 +99,10 @@ test("포장 글씨: 실제 사진에서 읽은 줄로 이름과 정보를 채�
   assert.equal(plain.name, "서울우유 나100%"); assert.equal(plain.info.kind, "우유"); assert.deepEqual(plain.info.parts, ["원유 100%(국산)"]);
 });
 
+test("생활용품 포장: 품명, 전성분, 책임판매업자", async () => {
+  const { readLabel } = await import("../lib/label.ts"), { splitParts } = await import("../lib/product.ts");
+  const L = (x: number, y: number, w: number, text: string) => ({ x, y, w, h: 40, text, conf: 0.95 });
+  const a = readLabel([L(50, 100, 700, "품명: 순한 물티슈 캡형 100매"), L(50, 150, 700, "화장품책임판매업자: 시험상사(주)"), L(50, 200, 700, "전성분: 정제수, 글리세린, 향료"), L(50, 250, 500, "사용기한: 별도표시")], splitParts);
+  assert.equal(a.name, "순한 물티슈 캡형 100매"); assert.equal(a.info.maker, "시험상사(주)"); assert.deepEqual(a.info.parts, ["정제수", "글리세린", "향료"]);
+  const b = readLabel([L(50, 100, 120, "제품의 명칭"), L(200, 100, 500, "시험 핸드크림"), L(50, 150, 300, "품목보고번호 2020")], splitParts); assert.equal(b.name, "시험 핸드크림");
+});

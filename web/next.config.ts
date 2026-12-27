@@ -4,6 +4,7 @@ import path from "node:path";
 const config: NextConfig = {
   turbopack: { root: path.resolve(".") },
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_BUILD: process.env.VERCEL_GIT_COMMIT_SHA ?? "" },
   async headers() {
     return [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] }, { source: "/ocr-v1/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }, { source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

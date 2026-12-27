@@ -59,6 +59,21 @@ export default function App() {
     return () => { clearTimeout(pack); removeEventListener("hashchange", invited); navigator.serviceWorker?.removeEventListener("message", tapped); removeEventListener("storage", other); removeEventListener("popstate", back); document.removeEventListener("visibilitychange", wake); };
   }, []);
 
+  // 새 버전이 나왔으면 저절로 새로 연다. 음식을 적거나 보고 있는 동안에는 하지 않는다
+  const calm = at.view !== "add" && at.view !== "set" && !at.open && !ticket, still = useRef(calm); still.current = calm;
+  useEffect(() => {
+    const mine = process.env.NEXT_PUBLIC_BUILD; if (!mine || !calm) return;
+    const check = async () => {
+      if (document.hidden || !navigator.onLine) return;
+      try {
+        const now = (await (await fetch("/api/version", { cache: "no-store" })).text()).trim(), k = `eat-first:new:${now}`, n = Number(sessionStorage.getItem(k) ?? 0);
+        if (/^[0-9a-f]{40}$/.test(now) && now !== mine && n < 3 && still.current && !document.querySelector("dialog[open]")) { sessionStorage.setItem(k, String(n + 1)); location.reload(); }
+      } catch {}
+    };
+    check(); document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, [calm]);
+
   // 음식이 바뀌면 알림도 맞춘다. 잠깐 모았다가 보내고, 화면을 닫을 때는 바로 보낸다
   useEffect(() => {
     if (!box) return;
