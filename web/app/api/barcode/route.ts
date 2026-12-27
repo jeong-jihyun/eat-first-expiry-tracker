@@ -16,9 +16,11 @@ async function korea(code: string): Promise<string> {
 }
 /** Open Food Facts(ODbL). 누구나 쓸 수 있지만 한국 제품은 적다 */
 async function world(code: string): Promise<string> {
-  const x = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_ko`, { cache: "no-store", signal: AbortSignal.timeout(6000), headers: { "User-Agent": "EatFirst/1.5 (https://github.com/jeong-jihyun/eat-first-expiry-tracker)" } });
+  const x = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_ko`, { cache: "no-store", signal: AbortSignal.timeout(6000), headers: { "User-Agent": "EatFirst/1.6 (https://github.com/jeong-jihyun/eat-first-expiry-tracker)" } });
   if (x.status !== 404 && !x.ok) throw new Error(`OFF ${x.status}`);
-  const p = (await x.json())?.product; return tidy(p?.product_name_ko || p?.product_name);
+  const p = (await x.json())?.product; const name = tidy(p?.product_name_ko || p?.product_name);
+  // 한국 바코드(880)인데 한글이 없는 이름은 수출품 이름(예: 독일어 algensalat)이라 알아볼 수 없다. 없는 것으로 친다
+  return code.startsWith("880") && !/[가-힣]/.test(name) ? "" : name;
 }
 /** 바코드로 제품 이름 찾기 */
 export async function GET(r: Request) {
