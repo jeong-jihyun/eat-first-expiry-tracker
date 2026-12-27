@@ -5,6 +5,7 @@ import { mirror, sync } from "@/lib/push-client";
 import { canon, newId, readTicket, stamp, type Ticket } from "@/lib/share-rules";
 import { Ended, exchange, keep, KEY as SHARE, load as loadShare, type Share } from "@/lib/share-client";
 import { empty, KEY, read, sample, type Box, type Food } from "@/lib/store";
+import { putPhoto, sweepPhotos } from "@/lib/photos";
 import { Invite } from "./Family";
 import Form, { type Input } from "./Form";
 import Home from "./Home";
@@ -32,9 +33,9 @@ export default function App() {
       if (raw && !got) { try { localStorage.setItem(`${KEY}:broken`, raw); } catch {} } // 못 읽는 기록도 지우지 않는다
       // 옛 주소로 들어오면 새 주소로 보낸다. 옛 주소에 넣어 둔 음식이 있으면 그대로 쓰게 둔다 (기록은 주소마다 따로 저장된다)
       if (!raw && location.hostname === "first-line-kit.vercel.app") return location.replace(`https://eat-first-app.vercel.app/${location.search}${location.hash}`);
-      put(got ?? empty());
+      put(got ?? empty()); return got;
     };
-    load();
+    const first = load(); if (first) sweepPhotos(first.foods.map((f) => f.id)).catch(() => {});
     const other = (e: StorageEvent) => {
       if (e.key === KEY) load();
       if (e.key === SHARE) { const s = loadShare(); if (s?.room !== shareNow.current?.room) { shareNow.current = s; putShare(s); setShareState(""); } } // 다른 창에서 함께 쓰기를 켜거나 끈 것
@@ -110,9 +111,10 @@ export default function App() {
     const { result, on, ...f } = d; save({ ...box, foods: [...box.foods, f], done: box.done.filter((x) => x.id !== id) }); say(`${f.name}, 냉장고로 되돌렸어요`);
   };
   const store = (x: Input) => {
-    const { code, ...food } = x;
-    save(old ? { ...box, foods: box.foods.map((f) => (f.id === old.id ? { ...f, ...food } : f)) } : { ...box, foods: [...box.foods, { id: newId(), ...food, opened: null, within: null }], codes: code ? { ...box.codes, [code]: food.name } : box.codes });
+    const { code, photo, ...food } = x, id = old?.id ?? newId();
+    save(old ? { ...box, foods: box.foods.map((f) => (f.id === old.id ? { ...f, ...food } : f)) } : { ...box, foods: [...box.foods, { id, ...food, opened: null, within: null }], codes: code ? { ...box.codes, [code]: food.name } : box.codes });
     setTab("전체"); go({ view: "list" }, true); say(`${x.name}, ${monthDay(x.date)}까지로 ${old ? "고쳤어요" : "넣었어요"}`);
+    if (photo !== undefined) putPhoto(id, photo).catch(() => say("음식은 넣었는데 사진은 저장하지 못했어요. 폰의 저장 공간을 확인해 주세요."));
   };
   const finish = (f: Food, result: "eat" | "toss") => {
     save({ ...box, foods: box.foods.filter((x) => x.id !== f.id), done: [...box.done, { ...f, result, on: iso(today()) }] });
