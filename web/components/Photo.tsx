@@ -22,12 +22,12 @@ export function Viewer({ url, onClose }: { url: string; onClose: () => void }) {
   </dialog>);
 }
 /** 음식 넣기 화면의 포장 사진 칸 */
-export function PhotoField({ photo, onChange }: { photo?: Blob | null; onChange: (b: Blob | null) => void }) {
+export function PhotoField({ photo, onChange, busy }: { photo?: Blob | null; /** 줄인 사진과 찍은 그대로의 사진 */ onChange: (b: Blob | null, raw?: File) => void; busy: string }) {
   const url = useUrl(photo), [see, setSee] = useState(false), [msg, setMsg] = useState("");
-  const pick = async (f?: File) => { if (!f) return; setMsg("사진을 담는 중"); try { onChange(await shrink(f)); setMsg(""); } catch { setMsg("사진을 담지 못했어요. 다시 찍어 주세요."); } };
+  const pick = async (f?: File) => { if (!f) return; setMsg("사진을 담는 중"); try { onChange(await shrink(f), f); setMsg(""); } catch { setMsg("사진을 담지 못했어요. 다시 찍어 주세요."); } };
   const file = <input type="file" accept="image/*" capture="environment" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />;
-  return (<div className="sec"><h2>포장 사진</h2><p className="sub">원재료와 영양정보가 적힌 뒷면을 찍어 두면 나중에 다시 볼 수 있어요. 사진은 이 폰에만 저장돼요.</p>
+  return (<div className="sec"><h2>포장 사진</h2><p className="sub">원재료와 영양정보가 적힌 뒷면을 찍으면 이름과 정보를 채우고 사진도 남겨요. 사진은 이 폰에만 있어요.</p>
     {url ? <div className="shotrow"><button type="button" onClick={() => setSee(true)} aria-label="포장 사진 크게 보기"><img src={url} alt="" /></button><label className="soft pickone">다시 찍기{file}</label><button type="button" className="soft late" onClick={() => onChange(null)}>지우기</button></div>
       : <label className="soft pickone">포장 사진 찍기{file}</label>}
-    {msg && <p className="sub" role="status">{msg}</p>}{see && url && <Viewer url={url} onClose={() => setSee(false)} />}</div>);
+    {(msg || busy) && <p className="sub" role="status">{msg || busy}</p>}{see && url && <Viewer url={url} onClose={() => setSee(false)} />}</div>);
 }

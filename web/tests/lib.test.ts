@@ -86,3 +86,16 @@ test("원재료: 순서대로 잇고 괄호 안 쉼표는 나누지 않는다", 
   assert.deepEqual(readParts([{ RAWMTRL_NM: "소금", RAWMTRL_ORDNO: "2" }, { RAWMTRL_NM: "정제수,감자(국산, 수입산), 양파", RAWMTRL_ORDNO: "1" }, { RAWMTRL_NM: "소금", RAWMTRL_ORDNO: "10" }]), ["정제수", "감자(국산, 수입산)", "양파", "소금"]);
   assert.deepEqual(readParts([{}]), []);
 });
+
+test("포장 글씨: 실제 사진에서 읽은 줄로 이름과 정보를 채운다", async () => {
+  const { readLabel } = await import("../lib/label.ts"), { splitParts } = await import("../lib/product.ts"), { readFileSync } = await import("node:fs");
+  const all = JSON.parse(readFileSync(new URL("./fixtures/labels.json", import.meta.url), "utf8")), candy = readLabel(all.candy, splitParts);
+  assert.equal(candy.name, "이클립스 스트로베리향 2개입"); assert.equal(candy.info.kind, "캔디류"); assert.match(candy.info.maker, /^WRIGLEY/);
+  assert.match(candy.info.parts[0], /^당알코올/); assert.match(candy.info.parts.at(-1)!, /착색료/); assert.match(candy.info.parts.join(", "), /스테아린산마그네슘, ?사과산, ?합성향료/);
+  assert.match(candy.info.food!, /^1통\(34 ?g\) ?당 80kcal, 나트륨 0mg, 탄수화물 33g/);
+  for (const k of ["curry", "seaweed"]) { const x = readLabel(all[k], splitParts); assert.equal(x.name, ""); assert.deepEqual(x.guess, []); } // 제품명이 안 찍힌 사진에서 지어내지 않는다
+  const L = (text: string, y: number, x = 20, w = 600) => ({ x, y, w, h: 30, text, conf: 0.95 });
+  const plain = readLabel([L("제품명: 서울우유 나100%", 50), L("식품의유형: 우유", 90), L("원재료명 및 함량: 원유 100%(국산)", 130), L("보관방법: 냉장", 170)], splitParts);
+  assert.equal(plain.name, "서울우유 나100%"); assert.equal(plain.info.kind, "우유"); assert.deepEqual(plain.info.parts, ["원유 100%(국산)"]);
+});
+
