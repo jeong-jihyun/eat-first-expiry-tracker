@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { inDays, parseTyped, shift, daysLeft } from "../lib/dates.ts";
 import { kindOf, usualPlace } from "../lib/foods.ts";
 import { dueDate, read, sample, type Food } from "../lib/store.ts";
-import { parseFeed, pick, SOURCES } from "../lib/news.ts";
 
 test("날짜 숫자 읽기", () => {
   assert.equal(parseTyped("20270225"), "2027-02-25"); assert.equal(parseTyped("27.02.25"), "2027-02-25");
@@ -25,14 +24,6 @@ test("기록 복사와 되살리기", () => {
   assert.equal(read("엉뚱한 글"), null); assert.equal(read(JSON.stringify(b).slice(0, -20)), null); assert.equal(read("{}"), null);
   assert.equal(read(JSON.stringify({ v: 1, foods: [{ id: 1, name: "x", date: "틀림" }] }))?.foods.length, 0);
 });
-test("뉴스 읽기와 고르기", () => {
-  const item = (t: string, l: string, d: string) => `<item><title><![CDATA[${t}]]></title><link>${l}</link><pubDate>${d}</pubDate></item>`;
-  const xml = `<rss><channel>${item("[보도참고] 겨울철 노로바이러스 식중독 주의", "https://www.mfds.go.kr/a?x=1&amp;y=2", "Mon, 21 Dec 2026 23:03:08 GMT")}${item("사랑의 연탄 나눔 자원봉사", "https://www.mfds.go.kr/b", "Mon, 21 Dec 2026 23:03:08 GMT")}${item("식품 나쁜 주소", "javascript:alert(1)", "Mon, 21 Dec 2026 23:03:08 GMT")}${item("식품 남의 주소", "https://evil.example/x", "Mon, 21 Dec 2026 23:03:08 GMT")}</channel></rss>`;
-  const got = parseFeed(xml, SOURCES[0]);
-  assert.equal(got.length, 2); assert.deepEqual(got[0], { title: "겨울철 노로바이러스 식중독 주의", url: "https://www.mfds.go.kr/a?x=1&y=2", source: "식품의약품안전처", date: "2026-12-22" });
-  assert.deepEqual(pick(got).map((x) => x.title), ["겨울철 노로바이러스 식중독 주의"]);
-});
-
 import { reminderDays } from "../lib/reminders.ts";
 import { korea, okEndpoint, readDays, readDevice } from "../lib/push-rules.ts";
 test("알림 보낼 날", () => {

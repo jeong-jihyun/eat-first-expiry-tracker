@@ -1,6 +1,6 @@
 // 1) 인터넷이 없어도 앱이 열리게 화면을 폰에 담아 둔다  2) 알림 글을 적는다
 const SHELL = "eat-first-shell", FILES = "eat-first-files", KEEP = 260;
-const isFile = (u) => u.origin === location.origin && (u.pathname.startsWith("/_next/static/") || /^\/(icon|badge|zxing)[\w-]*\.(png|wasm)$/.test(u.pathname));
+const isFile = (u) => u.origin === location.origin && (u.pathname.startsWith("/_next/static/") || /^\/(icon|badge|zxing|fridge)[\w-]*\.(png|wasm|webp)$/.test(u.pathname));
 async function putFile(url, res) {
   const c = await caches.open(FILES); await c.put(url, res);
   const all = await c.keys(); for (const old of all.slice(0, Math.max(0, all.length - KEEP))) await c.delete(old); // 오래된 것부터 비운다
