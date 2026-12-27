@@ -80,3 +80,9 @@ test("초점이 안 맞은 바코드", () => {
   assert.equal(readBlurred(new Uint8Array(w * 200).fill(180), w, 200), null);
   assert.equal(readBlurred(Uint8Array.from({ length: w * 200 }, (_, i) => ((i % w) % 40 < 20 ? 60 : 190)), w, 200), null); // 줄무늬
 });
+
+test("원재료: 순서대로 잇고 괄호 안 쉼표는 나누지 않는다", async () => {
+  const { readParts } = await import("../lib/product.ts");
+  assert.deepEqual(readParts([{ RAWMTRL_NM: "소금", RAWMTRL_ORDNO: "2" }, { RAWMTRL_NM: "정제수,감자(국산, 수입산), 양파", RAWMTRL_ORDNO: "1" }, { RAWMTRL_NM: "소금", RAWMTRL_ORDNO: "10" }]), ["정제수", "감자(국산, 수입산)", "양파", "소금"]);
+  assert.deepEqual(readParts([{}]), []);
+});

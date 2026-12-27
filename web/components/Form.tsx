@@ -2,12 +2,23 @@
 import { useRef, useState } from "react";
 import { daysLeft, dueLabel, inDays, monthDay, parseTyped } from "@/lib/dates";
 import { COMMON, PLACES, usualPlace } from "@/lib/foods";
+import type { Info } from "@/lib/product";
 import type { Food } from "@/lib/store";
 import Scan from "./Scan";
 import { Ic, Pic } from "./ui";
 
 export type Input = Pick<Food, "name" | "date" | "place" | "memo"> & { code?: string };
 const OTHER = "다른 자리";
+type Goods = Info & { code: string; name: string };
+/** 바코드로 찾은 제품 정보 */
+function About({ x, name }: { x: Goods; name: string }) {
+  const [all, setAll] = useState(false), parts = x.parts.join(", "), long = parts.length > 70;
+  const rows = [["제품 이름", x.name === name ? "" : x.name], ["만든 곳", x.maker], ["종류", x.kind], ["보관 기간", x.keep], ["원재료", parts]].filter(([, v]) => v);
+  if (!rows.length) return null;
+  return (<div className="goods"><dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className={k === "원재료" && long && !all ? "cut" : ""}>{v}</dd></div>)}</dl>
+    {long && <button type="button" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "원재료 접기" : "원재료 모두 보기"}</button>}
+    <p className="sub">식품안전나라의 예전 자료라 지금 포장과 다를 수 있어요. 알레르기와 소비기한은 꼭 포장에서 확인하세요.</p></div>);
+}
 
 export default function Form({ old, codes, scan, onScan, onSave, onClose }: { old?: Food; codes: Record<string, string>; scan: boolean; onScan: () => void; onSave: (x: Input) => void; onClose: () => void }) {
   const [name, setName] = useState(old?.name ?? ""), [num, setNum] = useState(old?.date.replaceAll("-", "") ?? ""), [memo, setMemo] = useState(old?.memo ?? "");
@@ -23,15 +34,15 @@ export default function Form({ old, codes, scan, onScan, onSave, onClose }: { ol
     onSave({ name: name.trim(), date, place: place === OTHER ? custom.trim() || OTHER : place, memo: memo.trim(), ...(code ? { code } : {}) });
   };
   // 이름을 바꾸거나 다시 찍을 때마다 번호가 오른다. 찾는 동안 번호가 바뀌었으면 늦게 온 이름은 버린다
-  const turn = useRef(0), fromCode = useRef(false);
+  const turn = useRef(0), fromCode = useRef(false), last = useRef(""), [goods, setGoods] = useState<Goods | null>(null);
   const write = (n: string, byCode = false) => { turn.current++; fromCode.current = byCode; setName(n); setMsg(""); };
   const found = async (c: string) => {
-    onClose(); setCode(c); setMsg("");
-    if (codes[c]) { write(codes[c], true); setTip(`바코드 ${c}를 읽어 전에 적은 이름을 넣었어요.`); return; }
+    onClose(); setCode(c); setMsg(""); setGoods(null); last.current = c;
+    const known = codes[c], ask = fetch(`/api/barcode?code=${c}`).then((r) => r.json()).then((x: { name: string | null; info?: Info }) => { if (last.current === c && x.name && x.info) setGoods({ ...x.info, code: c, name: x.name }); return x.name; }).catch(() => null);
+    if (known) { write(known, true); setTip(`바코드 ${c}를 읽어 전에 적은 이름을 넣었어요.`); return; }
     if (fromCode.current) write(""); // 앞에 찍은 다른 제품의 이름이 남지 않게 한다
-    const mine = ++turn.current; setTip(`바코드 ${c}를 읽었어요. 이름을 찾는 중`); let n: string | null = null;
-    try { n = (await (await fetch(`/api/barcode?code=${c}`)).json()).name; } catch {}
-    if (mine !== turn.current) { setTip((t) => (t.includes(c) ? `바코드 ${c}를 읽었어요. 적은 이름을 기억해 둘게요.` : t)); return; }
+    const mine = ++turn.current; setTip(`바코드 ${c}를 읽었어요. 이름을 찾는 중`); const n = await ask;
+    if (mine !== turn.current) { if (last.current === c) setTip(`바코드 ${c}를 읽었어요. 적은 이름을 기억해 둘게요.`); return; }
     if (n) { write(n, true); setTip(`바코드 ${c}에서 찾은 이름이에요. 알아보기 쉽게 고쳐도 됩니다.`); } else { setTip(`바코드 ${c}는 잘 읽었는데 자료에 이름이 없어요. 한 번 적어 두면 다음부터 저절로 채워요.`); nameRef.current?.focus(); }
   };
   return (<>
@@ -41,6 +52,7 @@ export default function Form({ old, codes, scan, onScan, onSave, onClose }: { ol
         {!old && <button type="button" className="soft bar1" onClick={onScan}><Ic n="code" />바코드로 이름 넣기</button>}
         <input ref={nameRef} className="fld" value={name} maxLength={40} onChange={(e) => write(e.target.value)} aria-label="이름" placeholder="이름 (예: 두부)" autoComplete="off" enterKeyHint="next" />
         {tip && <p className="sub" role="status">{tip}</p>}
+        {goods && <About key={goods.code} x={goods} name={name.trim()} />}
         {!old && <div className="chips">{COMMON.map((k) => <button type="button" key={k} aria-pressed={name === k} onClick={() => { write(k); numRef.current?.focus(); }}>{k}</button>)}</div>}
       </div>
       <div className="sec"><h2><label htmlFor="num">포장 날짜</label></h2>
