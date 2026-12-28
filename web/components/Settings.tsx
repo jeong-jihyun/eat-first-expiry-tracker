@@ -30,7 +30,7 @@ export default function Settings({ box, setBox, say, share, shareState, setShare
       {!share && (box.foods.length > 0 || box.done.length > 0) && <div className="sec"><h2>모두 지우기</h2>{wipe
         ? <><p>음식 {box.foods.length}개와 기록 {box.done.length}개를 지웁니다. 되돌릴 수 없어요.</p><div className="two"><button className="soft" onClick={() => setWipe(false)}>취소</button><button className="soft late" onClick={() => { setBox({ ...empty(), remind: box.remind, codes: box.codes }); clearPhotos().catch(() => {}); setWipe(false); say("모두 지웠어요"); }}>지우기</button></div></>
         : <button className="soft late" onClick={() => setWipe(true)}>음식과 기록 지우기</button>}</div>}
-      <p className="sub" style={{ padding: "0 20px 20px" }}>먼저 먹자 1.13. 광고와 결제가 없는 생활 앱입니다. 바코드로 찾은 이름과 제품 정보는 식품의약품안전처(식품안전나라)와 Open Food Facts 자료, 앱을 쓰는 분들이 등록한 것입니다. 포장 글씨는 PaddleOCR로 이 폰 안에서 읽습니다.</p>
+      <p className="sub" style={{ padding: "0 20px 20px" }}>먼저 먹자 1.14. 광고와 결제가 없는 생활 앱입니다. 바코드로 찾은 이름과 제품 정보는 식품의약품안전처(식품안전나라)와 Open Food Facts 자료, 앱을 쓰는 분들이 등록한 것입니다. 포장 글씨는 PaddleOCR로 이 폰 안에서 읽습니다.</p>
     </div>
   </>);
 }
